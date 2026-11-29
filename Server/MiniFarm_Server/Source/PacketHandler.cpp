@@ -284,6 +284,14 @@ bool HandlePacket(int sessionId, const char* packet) {
 
             const bool canEscape = balance >= REQUIRED_ESCAPE_GOLD;
 
+            S2C_ESCAPE_RESULT_PACKET result{};
+            result.header.size = static_cast<unsigned char>(sizeof(result));
+            result.header.type = S2C_ESCAPE_RESULT;
+            result.success = canEscape ? 1 : 0;
+
+            if (!SendToClient(sessionId, reinterpret_cast<const char*>(&result)))
+                return false;
+
             return true;
         }
 		default:

@@ -205,6 +205,12 @@ struct S2C_TIME_SYNC_PACKET
     float dayTime;
 };
 
+struct S2C_ESCAPE_RESULT_PACKET
+{
+    PacketHeader header;
+    std::uint8_t success; // 0: 골드 부족, 1: 탈출 승인
+};
+
 #pragma pack(pop)
 
 constexpr unsigned char PACKET_HEADER_SIZE = sizeof(PacketHeader);

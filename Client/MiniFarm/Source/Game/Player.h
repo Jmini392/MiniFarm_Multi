@@ -54,6 +54,7 @@ public:
     void SetCanEscape(bool canescape) { m_canescape = canescape; }
     bool CanEscape() const { return m_canescape; }
     bool IsOnBoat() const { return m_onBoat; }
+    void SetOnBoat(bool onBoat) { m_onBoat = onBoat; }
     void SetEscapeBoatId(int objectId) { m_escapeBoatId = objectId; }
 
 private:

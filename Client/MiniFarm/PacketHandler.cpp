@@ -264,7 +264,22 @@ bool HandlePacket(const char* packet)
     }
 
     case S2C_ESCAPE_RESULT:         // 탈출 결과 반영
-        break;
+    {
+        if (header.size != sizeof(S2C_ESCAPE_RESULT_PACKET))
+            return false;
+
+        S2C_ESCAPE_RESULT_PACKET result{};
+        memcpy(&result, packet, sizeof(result));
+
+        if (result.success > 1)
+            return false;
+
+        auto* ingame = dynamic_cast<IngameScene*>(SceneManager::GetScene());
+        if (ingame != nullptr)
+            ingame->ApplyEscapeResult(result.success == 1);
+
+        return true;
+    }
 
     default:
         return false;

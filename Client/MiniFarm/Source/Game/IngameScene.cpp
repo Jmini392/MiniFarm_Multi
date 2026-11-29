@@ -10,6 +10,8 @@
 #include "Collider.h"
 #include "OtherPlayer.h"
 #include "Crow.h"
+#include "InputManager.h"
+#include "NetworkClient.h"
 #include "../../../../Shared/Protocol.h"
 
 void IngameScene::Init()
@@ -40,8 +42,9 @@ void IngameScene::Update(int dt)
 		if (!m_valid) return;
 		obj->Update(dt);
 	}
-	if(m_player->IsOnBoat())
+	if (m_player->IsOnBoat())
 	{
+		SceneManager::GetNetworkClient().Disconnect();
 		SceneManager::SetScene(std::make_unique<ExitScene>());
 		return;
 	}
@@ -412,4 +415,17 @@ void IngameScene::RemoveWorldObject(int objectId)
 void IngameScene::ApplyTimeSync(float dayTime)
 {
 	m_serverDayTime = dayTime;
+}
+
+void IngameScene::ApplyEscapeResult(bool success)
+{
+	if (success)
+	{
+		m_player->SetOnBoat(true);
+		return;
+	}
+
+	m_player->SetSysMsg("You need 10,000G\n to escape.\nOK[Space]");
+	m_player->SetEscaping(true);
+	InputManager::SetUIMode(true);
 }

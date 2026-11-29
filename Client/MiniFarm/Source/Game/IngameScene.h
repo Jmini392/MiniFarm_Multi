@@ -43,6 +43,7 @@ public:
 	void PlayWateringEffect(int playerId, int fieldId);
 
 	void ApplyTimeSync(float dayTime);
+	void ApplyEscapeResult(bool success);
 private:
 	int m_playerId = -1;
 
