@@ -100,6 +100,8 @@ public:
 
 	// 작물(당근·양배추)이 심겨 있는 밭인지
 	bool HasCrop(int fieldId) const;
+	// 까마귀가 작물을 먹은 밭을 갈아 둔 밭(Tilled)으로 되돌린다. 작물이 없으면 false. 호출하는 쪽이 Lock()을 잡는다
+	bool EatCrop(int fieldId);
 
 	// 월드의 까마귀. Lock()을 잡고 사용한다
 	CrowSystem& GetCrowSystem() { return m_crowSystem; }

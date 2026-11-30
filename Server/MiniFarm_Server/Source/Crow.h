@@ -13,7 +13,7 @@ const float CROW_SCALE = 0.7f;
 enum class CrowAction {
 	Wander,        // 맵 위를 떠돌아다닌다
 	ApproachField, // 작물이 있는 밭으로 날아가는 중
-	OnField,       // 밭에 내려앉았다 (쪼아 먹기는 이후 작업)
+	OnField,       // 밭에 내려앉아 작물을 쪼아 먹는 중. 다 먹으면 다시 배회한다
 	Flee           // 플레이어를 보고 상공으로 도망가는 중. 끝나면 다시 배회한다
 };
 
@@ -27,7 +27,8 @@ struct CrowState {
 	CrowAction action = CrowAction::Wander;
 	Vec3f target;             // 지금 날아가는 목표 지점
 	int targetFieldId = -1;   // ApproachField·OnField일 때 노리는 밭의 객체 ID
-	int searchCooldownMs = 0; // Wander 중 다음 밭 탐색까지 남은 시간 (도망친 직후에는 더 길다)
+	int searchCooldownMs = 0; // Wander 중 다음 밭 탐색까지 남은 시간 (도망치거나 먹은 직후에는 더 길다)
+	int eatRemainMs = 0;      // OnField일 때 작물을 다 먹기까지 남은 시간
 };
 
 // 월드의 까마귀 전체를 가지고 움직인다. GameWorld가 하나 가지며, 모든 함수는 월드 Lock()을 잡은 채 호출한다
@@ -39,8 +40,9 @@ public:
 	CrowState* GetCrow(int crowId);
 	const std::vector<CrowState>& GetCrows() const { return m_crows; }
 
-	// 까마귀를 배회시키거나 작물이 있는 밭으로 날려 보내고, 플레이어가 다가오면 도망가게 한다. world는 읽기만 한다
-	void Update(int dtMs, const GameWorld& world);
+	// 까마귀를 배회시키거나 작물이 있는 밭으로 날려 보내고, 플레이어가 다가오면 도망가게 한다.
+	// world는 읽기만 하고, 이번에 까마귀가 다 먹은 밭 ID를 eatenFieldIds에 넣는다 (밭을 바꾸는 것은 GameWorld가 한다)
+	void Update(int dtMs, const GameWorld& world, std::vector<int>& eatenFieldIds);
 
 private:
 	// 다른 까마귀가 노리지 않고 근처에 플레이어도 없는, 작물이 있는 밭 중 가장 가까운 것. 없으면 -1

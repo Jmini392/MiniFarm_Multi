@@ -26,6 +26,9 @@ namespace {
 	constexpr float CROW_FLEE_MAX_Y = 18.f;
 	constexpr int CROW_FLEE_REST_MS = 3000;    // 도망친 뒤 다시 밭을 찾기까지 쉬는 시간
 
+	constexpr int CROW_EAT_MS = 5000;      // 밭에 앉아 작물을 다 먹기까지 걸리는 시간
+	constexpr int CROW_EAT_REST_MS = 5000; // 다 먹고 날아오른 뒤 다시 밭을 찾기까지 쉬는 시간
+
 	// 밭 모델(field.obj)의 높이. 배치 y에 더하면 밭 윗면이 된다
 	constexpr float FIELD_TOP_OFFSET = 2.f;
 
@@ -141,7 +144,7 @@ Vec3f CrowSystem::PickFleeTarget(const Vec3f& crowPos, const Vec3f& playerPos) {
 	return p;
 }
 
-void CrowSystem::Update(int dtMs, const GameWorld& world) {
+void CrowSystem::Update(int dtMs, const GameWorld& world, std::vector<int>& eatenFieldIds) {
 	const std::vector<Vec3f> players = world.GetPlayerPositions();
 	const bool isDay = world.IsDaytime();
 	const float noticeDistance = isDay ? CROW_NOTICE_DISTANCE_DAY : CROW_NOTICE_DISTANCE_NIGHT;
@@ -188,7 +191,19 @@ void CrowSystem::Update(int dtMs, const GameWorld& world) {
 			}
 		}
 
-		if (crow.action == CrowAction::OnField) continue; // 내려앉은 뒤에는 움직이지 않는다
+		// 밭에 앉아 있으면 움직이지 않고 작물을 쪼아 먹는다. 다 먹으면 밭을 비우게 알리고 상공으로 돌아간다
+		if (crow.action == CrowAction::OnField) {
+			crow.eatRemainMs -= dtMs;
+			if (crow.eatRemainMs <= 0) {
+				eatenFieldIds.push_back(crow.targetFieldId);
+				printf("[까마귀] ID=%d 밭 %d 작물을 다 먹음 -> 배회\n", crow.id, crow.targetFieldId);
+				crow.action = CrowAction::Wander;
+				crow.targetFieldId = -1;
+				crow.target = PickWanderTarget();
+				crow.searchCooldownMs = CROW_EAT_REST_MS;
+			}
+			continue;
+		}
 
 		// 목표 지점을 향해 일정 속도로 날아간다
 		float speed = CROW_WANDER_SPEED;
@@ -216,7 +231,8 @@ void CrowSystem::Update(int dtMs, const GameWorld& world) {
 		crow.pos = crow.target;
 		if (crow.action == CrowAction::ApproachField) {
 			crow.action = CrowAction::OnField;
-			printf("[까마귀] ID=%d 밭 %d에 도착 (%.1f, %.1f, %.1f)\n", crow.id, crow.targetFieldId, crow.pos.x, crow.pos.y, crow.pos.z);
+			crow.eatRemainMs = CROW_EAT_MS;
+			printf("[까마귀] ID=%d 밭 %d에 도착, 쪼아 먹기 시작 (%.1f, %.1f, %.1f)\n", crow.id, crow.targetFieldId, crow.pos.x, crow.pos.y, crow.pos.z);
 		}
 		else if (crow.action == CrowAction::Flee) {
 			// 상공까지 도망쳤으면 잠시 쉬었다가 다시 밭을 찾는다

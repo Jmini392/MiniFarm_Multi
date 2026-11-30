@@ -368,9 +368,28 @@ bool GameWorld::HasCrop(int fieldId) const {
 	return id == EItemID::Carrot || id == EItemID::Cabbage;
 }
 
+bool GameWorld::EatCrop(int fieldId) {
+	if (!HasCrop(fieldId)) return false;
+
+	// 먹힌 작물은 사라지고 씨앗을 바로 다시 심을 수 있는 갈린 밭으로 돌아간다
+	CropState& crop = m_fields[fieldId].crop;
+	const EItemID eaten = crop.id;
+	const int level = crop.level;
+	CropLogic::ResetState(crop, EItemID::Tilled, 0);
+	printf("[밭] 밭 %d 작물(id=%d, level=%d)을 까마귀가 먹음 -> 갈린 밭으로 복귀\n",
+		fieldId, static_cast<int>(eaten), level);
+	return true;
+}
+
 void GameWorld::Update(int dtMs) {
 	m_timeSystem.Update(dtMs);
-	m_crowSystem.Update(dtMs, *this);
+
+	// 까마귀를 움직이고, 다 먹은 밭은 여기서 비운다 (바뀐 밭은 SendChangedFieldStates가 보낸다)
+	std::vector<int> eatenFieldIds;
+	m_crowSystem.Update(dtMs, *this, eatenFieldIds);
+	for (int fieldId : eatenFieldIds) {
+		EatCrop(fieldId);
+	}
 
 	// 모든 밭의 작물을 지난 시간만큼 성장시킨다
 	for (auto& pair : m_fields) {
