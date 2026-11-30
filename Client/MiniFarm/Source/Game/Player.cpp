@@ -15,29 +15,11 @@
 
 namespace
 {
-#ifdef _DEBUG
-    const char* TradeFailureMessage(ShopLogic::TradeFailure reason)
-    {
-        switch (reason)
-        {
-        case ShopLogic::TradeFailure::InvalidItem: return "Invalid item.";
-        case ShopLogic::TradeFailure::InvalidCount: return "Invalid quantity.";
-        case ShopLogic::TradeFailure::InvalidPrice: return "Invalid price data.";
-        case ShopLogic::TradeFailure::PriceOverflow: return "Trade amount too large.";
-        case ShopLogic::TradeFailure::InsufficientMoney: return "Not enough money.";
-        case ShopLogic::TradeFailure::InsufficientItems: return "Not enough crops.";
-        case ShopLogic::TradeFailure::ItemLimitExceeded: return "Item limit reached.";
-        case ShopLogic::TradeFailure::MoneyLimitExceeded: return "Money limit reached.";
-        default: return "Trade failed.";
-        }
-    }
-
-#endif
-
     void ReportTradeFailure(const ShopLogic::TradeResult& result)
     {
 #ifdef _DEBUG
-        LOG_D("Trade failed: %s (reason=%d, total=%d)", TradeFailureMessage(result.reason),
+        const char* message = ShopLogic::GetTradeFailureMessage(result.reason);
+        LOG_D("Trade failed: %s (reason=%d, total=%d)", message ? message : "Trade failed.",
             static_cast<int>(result.reason), result.totalPrice);
 #else
         (void)result;
@@ -209,7 +191,7 @@ void Player::HandleEquipmentInput()
 
 void Player::HandleShopDirectInput()
 {
-	if (!m_CurrentShop || !IsShopping()) return;
+	if (!IsShopping()) return;
 
 	if (InputManager::IsKeyPressed('b'))
 	{
@@ -227,7 +209,7 @@ void Player::HandleShopDirectInput()
 	{
 		LOG("상점 이용 종료");
 		InputManager::SetUIMode(false);
-		SetShopping(false);
+		SetCurrentShop(nullptr);
 	}
 }
 
@@ -282,21 +264,15 @@ void Player::TryUpdateInteractTarget()
 			bestDistance = dist;
 			m_FocusedInteractable = interactable;
 		}
-
-		if (Shop* shop = dynamic_cast<Shop*>(obj.get()))
-		{
-			m_CurrentShop = shop;
-		}
 	}
 }
 
 void Player::BuySeed(EItemID seedID, int count)
 {
-    // Local trading must not diverge from the server-owned personal inventory.
     if (GameConfig::ServerFarmingEnabled)
     {
-        SetSysMsg("Trading unavailable\nExit[X]");
-        LOG_D("Trade skipped: server shop handling is not connected yet.");
+        if (!SceneManager::GetNetworkClient().SendShopBuyRequest(seedID, count))
+            LOG_E("Failed to send shop buy request.");
         return;
     }
 
@@ -331,11 +307,10 @@ void Player::BuySeed(EItemID seedID, int count)
 
 void Player::SellCrop(EItemID cropID, int count)
 {
-    // Local trading must not diverge from the server-owned personal inventory.
     if (GameConfig::ServerFarmingEnabled)
     {
-        SetSysMsg("Trading unavailable\nExit[X]");
-        LOG_D("Trade skipped: server shop handling is not connected yet.");
+        if (!SceneManager::GetNetworkClient().SendShopSellRequest(cropID, count))
+            LOG_E("Failed to send shop sell request.");
         return;
     }
 

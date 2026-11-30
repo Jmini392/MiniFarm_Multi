@@ -2,20 +2,24 @@
 #include "InventoryCore.h"
 #include "SharedWallet.h"
 
+#include <cstdint>
+
 namespace ShopLogic
 {
-    enum class TradeFailure
+    enum class TradeFailure : std::uint8_t
     {
-        None,
-        InvalidItem,
-        InvalidCount,
-        InvalidPrice,
-        PriceOverflow,
-        InsufficientMoney,
-        InsufficientItems,
-        ItemLimitExceeded,
-        MoneyLimitExceeded
+        None = 0,
+        InvalidItem = 1,
+        InvalidCount = 2,
+        InvalidPrice = 3,
+        PriceOverflow = 4,
+        InsufficientMoney = 5,
+        InsufficientItems = 6,
+        ItemLimitExceeded = 7,
+        MoneyLimitExceeded = 8
     };
+
+    const char* GetTradeFailureMessage(TradeFailure reason);
 
     struct TradeResult
     {

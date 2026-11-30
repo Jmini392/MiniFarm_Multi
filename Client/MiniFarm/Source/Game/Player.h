@@ -45,8 +45,8 @@ public:
     SharedWallet& GetSharedWallet() { return m_wallet; }
     const SharedWallet& GetSharedWallet() const { return m_wallet; }
 
-    bool IsShopping() const { return m_shopping; }
-    void SetShopping(bool shopping) { m_shopping = shopping; }
+    bool IsShopping() const { return m_CurrentShop != nullptr; }
+    void SetCurrentShop(Shop* shop) { m_CurrentShop = shop; }
     bool IsEscaping() const { return m_escaping; }
     void SetEscaping(bool escaping) { m_escaping = escaping; }
     void SetSysMsg(const std::string& msg) { m_sysmsg = msg; }
@@ -64,7 +64,6 @@ private:
     IInteractable* m_FocusedInteractable = nullptr;
     EItemID m_equippedTool = EItemID::Empty;
     Shop* m_CurrentShop = nullptr;
-    bool m_shopping = false;
     bool m_escaping = false;
     bool m_canescape = false;
     bool m_onBoat = false;

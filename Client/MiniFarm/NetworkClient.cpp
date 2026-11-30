@@ -243,6 +243,27 @@ bool NetworkClient::SendInteractFieldRequest(int objectId)
     return SendPacketBytes(reinterpret_cast<const char*>(&packet), static_cast<int>(sizeof(packet)));
 }
 
+bool NetworkClient::SendShopBuyRequest(EItemID seedId, int count)
+{
+    return SendShopTradeRequest(C2S_SHOP_BUY, seedId, count);
+}
+
+bool NetworkClient::SendShopSellRequest(EItemID cropId, int count)
+{
+    return SendShopTradeRequest(C2S_SHOP_SELL, cropId, count);
+}
+
+bool NetworkClient::SendShopTradeRequest(PacketType type, EItemID item, int count)
+{
+    C2S_SHOP_TRADE_PACKET packet{};
+    packet.header.size = static_cast<unsigned char>(sizeof(packet));
+    packet.header.type = type;
+    packet.itemId = static_cast<std::int32_t>(item);
+    packet.count = count;
+
+    return SendPacketBytes(reinterpret_cast<const char*>(&packet), static_cast<int>(sizeof(packet)));
+}
+
 bool NetworkClient::SendBoatEscapeRequest(int objectId)
 {
     if (objectId < 0)

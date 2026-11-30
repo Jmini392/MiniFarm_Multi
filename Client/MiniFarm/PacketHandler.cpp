@@ -3,6 +3,7 @@
 #include "SceneManager.h"
 #include "TitleScene.h"
 #include "IngameScene.h"
+#include "Common/ShopLogic.h"
 #include "../../Shared/Protocol.h"
 
 #include <cstring>
@@ -239,11 +240,31 @@ bool HandlePacket(const char* packet)
         return true;
     }
 
-    case S2C_SHOP_BUY_RESULT:       // 구매 결과 반영
-        break;
+    case S2C_SHOP_BUY_RESULT:
+    case S2C_SHOP_SELL_RESULT:
+    {
+        if (header.size != sizeof(S2C_SHOP_TRADE_RESULT_PACKET))
+            return false;
 
-    case S2C_SHOP_SELL_RESULT:      // 판매 결과 반영
-        break;
+        S2C_SHOP_TRADE_RESULT_PACKET reply{};
+        memcpy(&reply, packet, sizeof(reply));
+        if (reply.reason != ShopLogic::TradeFailure::None)
+        {
+            const char* message = ShopLogic::GetTradeFailureMessage(reply.reason);
+            if (message == nullptr)
+                return false;
+
+            LOG_D("Shop %s rejected: %s", header.type == S2C_SHOP_BUY_RESULT ? "buy" : "sell", message);
+            return true;
+        }
+
+        auto* ingame = dynamic_cast<IngameScene*>(SceneManager::GetScene());
+        if (ingame == nullptr || !AreInventoryCountsValid(reply.counts))
+            return false;
+
+        ingame->ApplyInventoryCounts(reply.counts);
+        return true;
+    }
 
     case S2C_TIME_SYNC:             // 게임 시간 반영
     {

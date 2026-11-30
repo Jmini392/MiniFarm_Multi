@@ -264,10 +264,36 @@ bool HandlePacket(int sessionId, const char* packet) {
             return true;
         }
 
-		case C2S_SHOP_BUY:       // 구매 처리
-            return true;
-		case C2S_SHOP_SELL:      // 판매 처리
-            return true;
+        case C2S_SHOP_BUY:
+        case C2S_SHOP_SELL:
+        {
+            if (header.size != sizeof(C2S_SHOP_TRADE_PACKET))
+                return false;
+
+            C2S_SHOP_TRADE_PACKET request{};
+            memcpy(&request, packet, sizeof(request));
+
+            const bool buying = header.type == C2S_SHOP_BUY;
+            const auto item = static_cast<EItemID>(request.itemId);
+            const auto trade = buying ? g_world.BuySeed(sessionId, item, request.count)
+                                      : g_world.SellCrop(sessionId, item, request.count);
+            if (!trade)
+                return false;
+
+            S2C_SHOP_TRADE_RESULT_PACKET reply{};
+            reply.header.size = static_cast<unsigned char>(sizeof(reply));
+            reply.header.type = buying ? S2C_SHOP_BUY_RESULT : S2C_SHOP_SELL_RESULT;
+            reply.reason = trade->trade.reason;
+            if (trade->trade.success)
+                reply.counts = trade->counts;
+
+#ifdef _DEBUG
+            printf("[Shop %s] playerId=%d, itemId=%d, count=%d, reason=%d, total=%d, balance=%d\n",
+                buying ? "buy" : "sell", sessionId, static_cast<int>(item), request.count,
+                static_cast<int>(reply.reason), trade->trade.totalPrice, trade->balance);
+#endif
+            return SendToClient(sessionId, reinterpret_cast<const char*>(&reply));
+        }
 		case C2S_BOAT_ESCAPE:    // 탈출 처리
         {
             if (header.size != sizeof(C2S_BOAT_ESCAPE_PACKET))

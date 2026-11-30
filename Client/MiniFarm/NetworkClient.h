@@ -6,6 +6,7 @@
 #include "../../Common/GameTypes.h"
 
 class RecvBuffer;
+enum PacketType : unsigned char;
 #ifdef _DEBUG
 enum class DebugWalletAction : std::uint8_t;
 #endif
@@ -28,12 +29,15 @@ public:
     bool SendMoveRequest(float x, float y, float z, float yaw, bool isMoving, bool isAirborne);
     bool SendEquipRequest(EItemID item);
     bool SendInteractFieldRequest(int objectId);
+    bool SendShopBuyRequest(EItemID seedId, int count);
+    bool SendShopSellRequest(EItemID cropId, int count);
     bool SendBoatEscapeRequest(int objectId);
 #ifdef _DEBUG
     bool SendDebugWalletChangeRequest(DebugWalletAction action);
 #endif
 
 private:
+    bool SendShopTradeRequest(PacketType type, EItemID item, int count);
     bool SendPacketBytes(const char* data, int size);
 
     static DWORD WINAPI ReceiveThread(LPVOID parameter);

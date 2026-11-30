@@ -59,6 +59,11 @@ enum class FieldInteractStatus : std::uint8_t
     InvalidCropState = 11,
 };
 
+namespace ShopLogic
+{
+    enum class TradeFailure : std::uint8_t;
+}
+
 #pragma pack(push, 1)
 struct PacketHeader {
 	unsigned char size;
@@ -92,6 +97,13 @@ struct C2S_INTERACT_FIELD_PACKET
 {
     PacketHeader header;
     std::int32_t objectId;
+};
+
+struct C2S_SHOP_TRADE_PACKET
+{
+    PacketHeader header;
+    std::int32_t itemId;
+    std::int32_t count;
 };
 
 struct C2S_BOAT_ESCAPE_PACKET
@@ -135,6 +147,13 @@ struct S2C_INVENTORY_UPDATE_PACKET
 {
     PacketHeader header;
     InventoryCounts counts;
+};
+
+struct S2C_SHOP_TRADE_RESULT_PACKET
+{
+    PacketHeader header;
+    ShopLogic::TradeFailure reason;
+    InventoryCounts counts; // Only used when the trade succeeds.
 };
 
 struct S2C_ADD_OBJECT_PACKET
