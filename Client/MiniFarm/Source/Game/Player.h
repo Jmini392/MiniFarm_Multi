@@ -51,8 +51,6 @@ public:
     void SetEscaping(bool escaping) { m_escaping = escaping; }
     void SetSysMsg(const std::string& msg) { m_sysmsg = msg; }
     std::string GetSysMsg() const { return m_sysmsg; }
-    void SetCanEscape(bool canescape) { m_canescape = canescape; }
-    bool CanEscape() const { return m_canescape; }
     bool IsOnBoat() const { return m_onBoat; }
     void SetOnBoat(bool onBoat) { m_onBoat = onBoat; }
     void SetEscapeBoatId(int objectId) { m_escapeBoatId = objectId; }
@@ -65,7 +63,6 @@ private:
     EItemID m_equippedTool = EItemID::Empty;
     Shop* m_CurrentShop = nullptr;
     bool m_escaping = false;
-    bool m_canescape = false;
     bool m_onBoat = false;
 
     std::string m_sysmsg = "";

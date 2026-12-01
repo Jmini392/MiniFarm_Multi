@@ -299,9 +299,6 @@ bool HandlePacket(int sessionId, const char* packet) {
             if (header.size != sizeof(C2S_BOAT_ESCAPE_PACKET))
                 return false;
 
-            C2S_BOAT_ESCAPE_PACKET request{};
-            memcpy(&request, packet, sizeof(request));
-
             constexpr int REQUIRED_ESCAPE_GOLD = 10000;
 
             g_world.Lock();
@@ -315,10 +312,13 @@ bool HandlePacket(int sessionId, const char* packet) {
             result.header.type = S2C_ESCAPE_RESULT;
             result.success = canEscape ? 1 : 0;
 
-            if (!SendToClient(sessionId, reinterpret_cast<const char*>(&result)))
-                return false;
+            if (canEscape)
+            {
+                SendToAll(reinterpret_cast<const char*>(&result));
+                return true;
+            }
 
-            return true;
+            return SendToClient(sessionId, reinterpret_cast<const char*>(&result));
         }
 		default:
 			return false; // 모르는 타입
