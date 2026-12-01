@@ -59,11 +59,19 @@ void TitleScene::Update(int dt)
 	}
 	else if (m_loginWaitMs > 0)
 	{
-		m_loginWaitMs -= dt;
-		if (m_loginWaitMs <= 0)
+		if (!networkClient.IsConnected())
 		{
-			networkClient.Disconnect();
-			m_connectionMessage = "Login response timed out";
+			m_loginWaitMs = 0;
+			m_connectionMessage = "Connection to server lost";
+		}
+		else
+		{
+			m_loginWaitMs -= dt;
+			if (m_loginWaitMs <= 0)
+			{
+				networkClient.Disconnect();
+				m_connectionMessage = "Login response timed out";
+			}
 		}
 	}
 

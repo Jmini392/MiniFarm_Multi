@@ -13,6 +13,7 @@ public:
     void SetupCameraAndLight();
 
     void OnKeyDown(unsigned char key);
+    void SetConnectionMessage(const std::string& message) { m_connectionMessage = message; }
 private:
     //std::string m_serverIp;
     std::string m_serverIp = "127.0.0.1";

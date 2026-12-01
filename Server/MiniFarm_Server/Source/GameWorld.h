@@ -117,6 +117,9 @@ public:
 	// 시간이 지난 만큼 월드를 갱신한다 (작물 성장, 까마귀 이동). dtMs는 밀리초. 호출하는 쪽이 Lock()을 잡아야 한다
 	void Update(int dtMs);
 
+	bool IsRoundEnding() const { return m_roundEnding; }
+	void BeginRoundEnding() { m_roundEnding = true; }
+
 private:
     enum class ShopAction { Buy, Sell };
     std::optional<ShopTradeResult> TradeShopItem(int sessionId, ShopAction action, EItemID itemId, int count);
@@ -130,4 +133,6 @@ private:
 	CrowSystem m_crowSystem; // 서버가 움직이는 까마귀
 
 	TimeSystem m_timeSystem; // 공유하는 서버 게임 시간
+
+	bool m_roundEnding = false;
 };

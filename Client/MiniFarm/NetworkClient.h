@@ -32,6 +32,7 @@ public:
     bool SendShopBuyRequest(EItemID seedId, int count);
     bool SendShopSellRequest(EItemID cropId, int count);
     bool SendBoatEscapeRequest(int objectId);
+    bool IsConnected() const { return m_connected; }
 #ifdef _DEBUG
     bool SendDebugWalletChangeRequest(DebugWalletAction action);
 #endif

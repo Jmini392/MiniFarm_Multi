@@ -12,6 +12,7 @@
 #include "Crow.h"
 #include "InputManager.h"
 #include "NetworkClient.h"
+#include "TitleScene.h"
 #include "../../../../Shared/Protocol.h"
 
 void IngameScene::Init()
@@ -37,17 +38,29 @@ void IngameScene::Init()
 
 void IngameScene::Update(int dt)
 {
-	for (auto& obj : m_objects)
-	{
-		if (!m_valid) return;
-		obj->Update(dt);
-	}
+	auto& network = SceneManager::GetNetworkClient();
+
 	if (m_player->IsOnBoat())
 	{
 		SceneManager::GetNetworkClient().Disconnect();
 		SceneManager::SetScene(std::make_unique<ExitScene>());
 		return;
 	}
+
+	if (!network.IsConnected())
+	{
+		auto title = std::make_unique<TitleScene>();
+		title->SetConnectionMessage("Connection to server lost");
+		SceneManager::SetScene(std::move(title));
+		return;
+	}
+
+	for (auto& obj : m_objects)
+	{
+		if (!m_valid) return;
+		obj->Update(dt);
+	}
+
 	UpdateDayNightCycle();
 	SetClearColor(m_BackGroundColor);
 	WaterParticleSystem::Update(static_cast<float>(dt));

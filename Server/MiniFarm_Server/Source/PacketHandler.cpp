@@ -303,9 +303,12 @@ bool HandlePacket(int sessionId, const char* packet) {
 
             g_world.Lock();
             const int balance = g_world.GetWallet().GetMoney();
-            g_world.Unlock();
-
             const bool canEscape = balance >= REQUIRED_ESCAPE_GOLD;
+
+            if (canEscape)
+                g_world.BeginRoundEnding();
+
+            g_world.Unlock();
 
             S2C_ESCAPE_RESULT_PACKET result{};
             result.header.size = static_cast<unsigned char>(sizeof(result));

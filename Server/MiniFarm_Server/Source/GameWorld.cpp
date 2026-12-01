@@ -128,6 +128,18 @@ void GameWorld::AddPlayer(int sessionId) {
 
 void GameWorld::RemovePlayer(int sessionId) {
 	m_players.erase(sessionId);
+
+	if (!m_roundEnding || !m_players.empty())
+		return;
+
+	m_wallet = SharedWallet{};
+
+	for (auto& pair : m_fields)
+		pair.second.crop = CropState{};
+
+	m_timeSystem.SetDayTime(12.f);
+	m_roundEnding = false;
+
 }
 
 PlayerState* GameWorld::GetPlayer(int sessionId) {
@@ -382,7 +394,8 @@ bool GameWorld::EatCrop(int fieldId) {
 }
 
 void GameWorld::Update(int dtMs) {
-	m_timeSystem.Update(dtMs);
+	if (!m_roundEnding && !m_players.empty())
+		m_timeSystem.Update(dtMs);
 
 	// 까마귀를 움직이고, 다 먹은 밭은 여기서 비운다 (바뀐 밭은 SendChangedFieldStates가 보낸다)
 	std::vector<int> eatenFieldIds;
