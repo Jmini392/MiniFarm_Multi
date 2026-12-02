@@ -15,6 +15,14 @@ namespace {
             && a.carrotCount == b.carrotCount 
             && a.cabbageCount == b.cabbageCount;
     }
+
+    S2C_ESCAPE_RESULT_PACKET MakeEscapeResult(bool success) {
+        S2C_ESCAPE_RESULT_PACKET result{};
+        result.header.size = static_cast<unsigned char>(sizeof(result));
+        result.header.type = S2C_ESCAPE_RESULT;
+        result.success = success ? 1 : 0;
+        return result;
+    }
 }
 
 bool HandlePacket(int sessionId, const char* packet) {
@@ -32,6 +40,11 @@ bool HandlePacket(int sessionId, const char* packet) {
             info.header.type = S2C_LOGIN_INFO;
 
             g_world.Lock();
+            if (g_world.IsRoundEnding()) {
+                g_world.Unlock();
+                printf("[Login rejected] round is ending: ID=%d\n", sessionId);
+                return false;
+            }
 
             // 이미 로그인한 세션의 중복 요청은 거부한다.
             if (g_world.GetPlayer(sessionId) != nullptr) {
@@ -90,7 +103,12 @@ bool HandlePacket(int sessionId, const char* packet) {
             }
 
             // 현재 접속자들의 위치·장비를 보내고, 새 플레이어도 기존 접속자에게 알린다.
-            if (!SendPlayerStates(sessionId)) {
+            const PlayerSyncResult syncResult = SendPlayerStates(sessionId);
+            if (syncResult == PlayerSyncResult::RoundEnding) {
+                const auto result = MakeEscapeResult(true);
+                return SendToClient(sessionId, reinterpret_cast<const char*>(&result));
+            }
+            if (syncResult == PlayerSyncResult::Failed) {
                 printf("[플레이어 상태 전송 실패] ID=%d\n", sessionId);
                 return false;
             }
@@ -301,27 +319,31 @@ bool HandlePacket(int sessionId, const char* packet) {
 
             constexpr int REQUIRED_ESCAPE_GOLD = 10000;
 
+            std::vector<int> receivers;
             g_world.Lock();
-            const int balance = g_world.GetWallet().GetMoney();
-            const bool canEscape = balance >= REQUIRED_ESCAPE_GOLD;
-
-            if (canEscape)
-                g_world.BeginRoundEnding();
-
-            g_world.Unlock();
-
-            S2C_ESCAPE_RESULT_PACKET result{};
-            result.header.size = static_cast<unsigned char>(sizeof(result));
-            result.header.type = S2C_ESCAPE_RESULT;
-            result.success = canEscape ? 1 : 0;
-
-            if (canEscape)
-            {
-                SendToAll(reinterpret_cast<const char*>(&result));
+            if (g_world.IsRoundEnding()) {
+                g_world.Unlock();
                 return true;
             }
 
-            return SendToClient(sessionId, reinterpret_cast<const char*>(&result));
+            const int balance = g_world.GetWallet().GetMoney();
+            const bool canEscape = balance >= REQUIRED_ESCAPE_GOLD;
+            if (canEscape) {
+                g_world.BeginRoundEnding();
+                // Login completion uses the same lock before marking a player ready.
+                receivers = g_world.GetFieldSyncPlayers();
+            }
+            g_world.Unlock();
+
+            const auto result = MakeEscapeResult(canEscape);
+            if (!canEscape)
+                return SendToClient(sessionId, reinterpret_cast<const char*>(&result));
+
+            for (int receiverId : receivers) {
+                if (!SendToClient(receiverId, reinterpret_cast<const char*>(&result)))
+                    printf("[Escape result send failed] ID=%d\n", receiverId);
+            }
+            return true;
         }
 		default:
 			return false; // 모르는 타입

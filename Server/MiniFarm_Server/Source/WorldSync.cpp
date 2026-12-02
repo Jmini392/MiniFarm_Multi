@@ -128,7 +128,7 @@ bool SendFieldStates(int sessionId) {
 	return true;
 }
 
-bool SendPlayerStates(int sessionId) {
+PlayerSyncResult SendPlayerStates(int sessionId) {
 	s_playerSyncCs.Lock();
 	std::vector<PlayerSyncState> states;
 	PlayerSyncState joining;
@@ -138,7 +138,7 @@ bool SendPlayerStates(int sessionId) {
 	if (player == nullptr || player->IsFieldSyncReady()) {
 		g_world.Unlock();
 		s_playerSyncCs.Unlock();
-		return false;
+		return PlayerSyncResult::Failed;
 	}
 
 	joining = MakePlayerState(*player);
@@ -152,25 +152,26 @@ bool SendPlayerStates(int sessionId) {
 	for (const PlayerSyncState& state : states) {
 		if (!SendToClient(sessionId, (const char*)&state.move)) {
 			s_playerSyncCs.Unlock();
-			return false;
+			return PlayerSyncResult::Failed;
 		}
 		const bool sent = SendToClient(sessionId, (const char*)&state.equip);
 		if (!sent) {
 			s_playerSyncCs.Unlock();
-			return false;
+			return PlayerSyncResult::Failed;
 		}
 	}
 
 	// 객체·밭·플레이어 초기 전송을 모두 마친 뒤 실시간 수신 대상에 넣는다.
 	g_world.Lock();
 	player = g_world.GetPlayer(sessionId);
-	if (player != nullptr) player->SetFieldSyncReady(true);
-	const bool ready = player != nullptr;
+	const bool playerExists = player != nullptr;
+	const bool roundEnding = g_world.IsRoundEnding();
+	if (playerExists && !roundEnding) player->SetFieldSyncReady(true);
 	g_world.Unlock();
 
-	if (!ready) {
+	if (!playerExists || roundEnding) {
 		s_playerSyncCs.Unlock();
-		return false;
+		return playerExists ? PlayerSyncResult::RoundEnding : PlayerSyncResult::Failed;
 	}
 
 	// 기존 접속자에게도 새 플레이어를 알린다. 다시 움직일 때까지 기다리지 않는다.
@@ -183,7 +184,7 @@ bool SendPlayerStates(int sessionId) {
 	}
 	s_playerSyncCs.Unlock();
 
-	return true;
+	return PlayerSyncResult::Ready;
 }
 
 void SendChangedWalletBalances() {
