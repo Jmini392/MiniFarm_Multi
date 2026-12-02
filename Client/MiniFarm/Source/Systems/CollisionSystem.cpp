@@ -109,6 +109,8 @@ bool CollisionSystem::CheckSupportBelow(GameObject* obj, const glm::vec3& positi
     glm::vec3 objMax = objBoxCollider->m_worldMax;
 
     float playerBottomY = objMin.y;
+    const float previousBottomY = playerBottomY + (originalPos.y - position.y);
+    constexpr float landingTolerance = 0.001f;
     float closestSupportY = -std::numeric_limits<float>::max();
     bool foundSupport = false;
 
@@ -127,7 +129,7 @@ bool CollisionSystem::CheckSupportBelow(GameObject* obj, const glm::vec3& positi
         {
             float objectTopY = otherMax.y;
 
-            if (playerBottomY >= objectTopY - 0.1f && playerBottomY <= objectTopY + 0.1f)
+            if (previousBottomY >= objectTopY - landingTolerance && playerBottomY <= objectTopY + landingTolerance)
             {
                 if (objectTopY > closestSupportY)
                 {
