@@ -4,6 +4,7 @@
 #include "UIRenderer.h"
 #include "TextRenderer.h"
 #include "ObjectLoader.h"
+#include "Shop.h"
 #include "Shader.h"
 #include "ExitScene.h"
 #include "WaterParticleSystem.h"
@@ -27,6 +28,7 @@ void IngameScene::Init()
 	m_moveStates.clear();
 	m_OtherPlayers.clear();
 	m_pendingEquipment.clear();
+	m_shopCount = 0;
 
 	auto staticObjs = ObjectLoader::LoadStaticObjects("Data/static_props_pos.json");
 
@@ -253,6 +255,12 @@ bool IngameScene::AddWorldObject(const S2C_ADD_OBJECT_PACKET& packet)
 
 	if (auto crop = std::dynamic_pointer_cast<Crop>(obj))
 		m_crops.push_back(crop);
+	else if (auto shop = std::dynamic_pointer_cast<Shop>(obj))
+	{
+		// The server sends shops in map order: carrot, then cabbage.
+		shop->SetCropType(m_shopCount == 0 ? EItemID::Carrot : EItemID::Cabbage);
+		++m_shopCount;
+	}
 
 	AddObject(obj);
 	return true;

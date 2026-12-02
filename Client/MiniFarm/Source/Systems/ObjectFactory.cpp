@@ -5,8 +5,6 @@
 #include "Shop.h"
 #include "Boat.h"
 #include "DataTable.h"
-#include "SceneManager.h"
-#include "IngameScene.h"
 
 std::shared_ptr<GameObject> ObjectFactory::Create(
     const std::string& type,
@@ -22,15 +20,7 @@ std::shared_ptr<GameObject> ObjectFactory::Create(
     }
     else if (type == "House")
     {
-        static int hcnt = 0;
-        auto cropType = (hcnt == 0) ? EItemID::Carrot : EItemID::Cabbage;
-        Scene* curScene = SceneManager::GetScene();
-        if(dynamic_cast<IngameScene*>(curScene))
-            hcnt++;
-
-        auto shop = std::make_shared<Shop>(pos, rot, scale, info->modelPath, info->texturePath);
-        shop->SetCropType(cropType);
-        return shop;
+        return std::make_shared<Shop>(pos, rot, scale, info->modelPath, info->texturePath);
     }
     else if (type == "Boat")
     {

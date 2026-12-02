@@ -52,6 +52,7 @@ private:
 	Player* m_player = nullptr;
 	float m_serverDayTime = 12.f;
 	std::vector<std::shared_ptr<Crop>> m_crops;
+	int m_shopCount = 0;
 
 	struct MoveState
 	{
