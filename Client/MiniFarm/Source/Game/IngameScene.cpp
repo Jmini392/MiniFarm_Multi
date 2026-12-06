@@ -14,6 +14,7 @@
 #include "InputManager.h"
 #include "NetworkClient.h"
 #include "TitleScene.h"
+#include "Common/GameConfig.h"
 #include "../../../../Shared/Protocol.h"
 
 void IngameScene::Init()
@@ -25,7 +26,6 @@ void IngameScene::Init()
 	auto player = std::make_shared<Player>(m_wallet);
 	m_player = player.get();
 	AddObject(player);
-	m_moveStates.clear();
 	m_OtherPlayers.clear();
 	m_pendingEquipment.clear();
 	m_shopCount = 0;
@@ -201,7 +201,7 @@ void IngameScene::ApplyLoginInfo(const S2C_LOGIN_INFO_PACKET& info)
 
 void IngameScene::ApplyInventoryCounts(const InventoryCounts& counts)
 {
-	// Clear the old totals so a zero count also removes the previous amount.
+	// 이전 수량을 비워야 0개로 바뀐 아이템도 사라진다
 	InventoryCore& inventory = m_player->GetInventory().Core();
 	inventory = InventoryCore{};
 	if (counts.carrotSeedCount > 0)
@@ -217,8 +217,7 @@ void IngameScene::ApplyInventoryCounts(const InventoryCounts& counts)
 bool IngameScene::AddWorldObject(const S2C_ADD_OBJECT_PACKET& packet)
 {
 	static const char* const TYPE_NAMES[] = { "Field", "House", "Boat" };
-	constexpr unsigned char OBJECT_TYPE_CROW = 3;
-	if (packet.objectType > OBJECT_TYPE_CROW || packet.objectId < 0)
+	if (packet.objectType > static_cast<unsigned char>(WorldObjectType::Crow) || packet.objectId < 0)
 		return false;
 
 	for (int i = 0; i < 3; i++)
@@ -234,7 +233,7 @@ bool IngameScene::AddWorldObject(const S2C_ADD_OBJECT_PACKET& packet)
 	}
 
 	// 까마귀는 Crow 모델로 보여준다. 위치는 월드 좌표 그대로이다.
-	if (packet.objectType == OBJECT_TYPE_CROW)
+	if (packet.objectType == static_cast<unsigned char>(WorldObjectType::Crow))
 	{
 		auto crow = std::make_shared<Crow>(
 			packet.objectId, glm::vec3(packet.pos[0], packet.pos[1], packet.pos[2]), packet.rot[1],
@@ -257,7 +256,7 @@ bool IngameScene::AddWorldObject(const S2C_ADD_OBJECT_PACKET& packet)
 		m_crops.push_back(crop);
 	else if (auto shop = std::dynamic_pointer_cast<Shop>(obj))
 	{
-		// The server sends shops in map order: carrot, then cabbage.
+		// 서버는 상점을 배치 순서(당근, 양배추)대로 보낸다
 		shop->SetCropType(m_shopCount == 0 ? EItemID::Carrot : EItemID::Cabbage);
 		++m_shopCount;
 	}
@@ -296,15 +295,6 @@ bool IngameScene::ApplyMoveObject(const S2C_MOVE_OBJECT_PACKET& packet)
 		}
 	}
 
-	MoveState& state = m_moveStates[packet.objectId];
-
-	state.position = { packet.x, packet.y, packet.z };
-	state.yaw = packet.yaw;
-	state.isMoving = packet.isMoving != 0;
-	state.isAirborne = packet.isAirborne != 0;
-
-	// LOG("다른 객체 이동 수신: ID=%d, 위치=(%.1f, %.1f, %.1f)", (int)packet.objectId, state.position.x, state.position.y, state.position.z);
-
 	auto it = m_OtherPlayers.find(packet.objectId);
 
 	// 처음 받은 플레이어라면 객체를 생성한다.
@@ -330,7 +320,7 @@ bool IngameScene::ApplyMoveObject(const S2C_MOVE_OBJECT_PACKET& packet)
 	// 받은 좌표와 방향을 화면에 표시할 객체에 적용한다.
 	OtherPlayer& otherplayer = *it->second;
 
-	otherplayer.SetMoveTarget(state.position, state.yaw, state.isMoving, state.isAirborne);
+	otherplayer.SetMoveTarget({ packet.x, packet.y, packet.z }, packet.yaw, packet.isMoving != 0, packet.isAirborne != 0);
 
 	return true;
 }
@@ -420,7 +410,6 @@ void IngameScene::RemoveWorldObject(int objectId)
 		return;
 
 	m_OtherPlayers.erase(objectId);
-	m_moveStates.erase(objectId);
 	m_pendingEquipment.erase(objectId);
 
 	auto it = std::find_if(m_objects.begin(), m_objects.end(),
@@ -446,7 +435,7 @@ void IngameScene::ApplyEscapeResult(bool success)
 		return;
 	}
 
-	m_player->SetSysMsg("You need 10,000G\n to escape.\nOK[Space]");
+	m_player->SetSysMsg(std::format("You need {}G\n to escape.\nOK[Space]", GameConfig::ESCAPE_GOLD));
 	m_player->SetEscaping(true);
 	InputManager::SetUIMode(true);
 }

@@ -4,7 +4,6 @@
 #include "Common/SharedWallet.h"
 
 class IInteractable;
-class Text;
 class Shop;
 struct Limb {
     std::shared_ptr<Model> model;
@@ -35,15 +34,11 @@ private:
 public:
     void BuySeed(EItemID seedID, int count = 1);
     void SellCrop(EItemID cropID, int count = 1);
-    void AddItem(EItemID itemID, int count = 1);
-    bool UseItem(EItemID itemID, int count = 1);
 
     bool HasInteractTarget() { return m_FocusedInteractable != nullptr; }
     EItemID GetEquippedTool() const { return m_equippedTool; }
     void SetEquippedTool(EItemID tool) { m_equippedTool = tool; }
     Inventory& GetInventory() { return m_inventory; }
-    SharedWallet& GetSharedWallet() { return m_wallet; }
-    const SharedWallet& GetSharedWallet() const { return m_wallet; }
 
     bool IsShopping() const { return m_CurrentShop != nullptr; }
     void SetCurrentShop(Shop* shop) { m_CurrentShop = shop; }
@@ -58,7 +53,7 @@ public:
 private:
     float m_speed = 0.2f;
     Inventory m_inventory;
-    SharedWallet& m_wallet; // Borrowed from the owning game scene.
+    SharedWallet& m_wallet; // ∞‘¿” æ¿¿Ã ∞°¡¯ ¡ˆ∞©¿ª ∫Ù∑¡ æ¥¥Ÿ
     IInteractable* m_FocusedInteractable = nullptr;
     EItemID m_equippedTool = EItemID::Empty;
     Shop* m_CurrentShop = nullptr;

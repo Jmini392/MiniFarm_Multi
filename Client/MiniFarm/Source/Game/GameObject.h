@@ -11,7 +11,7 @@ public:
 
     bool m_alive = false;
     int m_netId = -1;
-	std::string m_name = ""; // for debug
+	std::string m_name = ""; // 디버그용 이름
 	std::shared_ptr<class Collider> m_collider;
 public:
     GameObject(
@@ -28,6 +28,5 @@ public:
     virtual void Draw();
     virtual void DebugDraw();
 	
-    virtual void OnCollision(GameObject* other) {}
 
 };

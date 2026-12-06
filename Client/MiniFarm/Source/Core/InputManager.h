@@ -11,7 +11,6 @@ public:
     static bool IsKeyDown(unsigned char key);
     static bool IsKeyPressed(unsigned char key);
 
-    static void MouseButton(int button, int state, int x, int y);
     static void MouseMove(int x, int y);
     static int GetDeltaX(){ return s_deltaX; }
     static int GetDeltaY(){ return s_deltaY; }

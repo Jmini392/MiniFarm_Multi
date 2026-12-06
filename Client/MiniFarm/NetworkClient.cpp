@@ -296,7 +296,7 @@ bool NetworkClient::SendPacketBytes(const char* data, int size)
         return false;
 
     const int sent = send(m_socket, data, size, 0);
-    // Do not append another packet after a partial send.
+    // 일부만 보냈으면 뒤에 다른 패킷이 이어 붙지 않도록 연결을 끊는다
     if (sent > 0 && sent < size)
         Disconnect();
 

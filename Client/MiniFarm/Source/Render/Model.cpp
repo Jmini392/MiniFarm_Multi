@@ -18,11 +18,6 @@ std::shared_ptr<Model> ModelCache::Get(const std::string& modelPath,
 	return model;
 }
 
-Model::Model(const std::string& name)
-	:Model(name + ".obj", name + ".png")
-{
-}
-
 Model::Model(const std::string& path, const std::string& texturePath)
 {
 	LOG("%s", path.c_str());
@@ -48,7 +43,6 @@ void Model::LoadOBJ(const std::string& path)
 	std::vector<glm::vec3> tempNorm;
 	std::vector<glm::vec2> tempTex;
 	std::string line;
-	int faceCount = 0;
 
 	while (getline(file, line)) {
 		std::stringstream ss(line);
@@ -124,8 +118,6 @@ void Model::LoadOBJ(const std::string& path)
 					m_vertices.push_back(vertex);
 				}
 			}
-			
-			faceCount++;
 		}
 	}
 	SetupBuffers();
@@ -149,13 +141,10 @@ void Model::SetupBuffers()
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(3 * sizeof(float)));
-	glEnableVertexAttribArray(1);
-
-	glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(6 * sizeof(float)));
+	glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, m_normal));
 	glEnableVertexAttribArray(2);
 
-	glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(9 * sizeof(float)));
+	glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, m_uv));
 	glEnableVertexAttribArray(3);
 
 	glBindVertexArray(0);

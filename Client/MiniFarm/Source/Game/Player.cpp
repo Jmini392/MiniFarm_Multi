@@ -1,4 +1,4 @@
-#include "PCH.H"
+#include "PCH.h"
 #include "Player.h"
 #include "SceneManager.h"
 #include "NetworkClient.h"
@@ -144,8 +144,6 @@ void Player::HandleMove()
 		m_collider->UpdatePos(m_pos);
 	}
 	cam.FollowTarget(m_pos);
-
-	UpdateWalkAnimations();
 }
 
 void Player::HandleInteractInput()
@@ -343,22 +341,6 @@ void Player::SellCrop(EItemID cropID, int count)
 	{
 		ReportTradeFailure(result);
 	}
-}
-
-void Player::AddItem(EItemID itemID, int count)
-{
-	m_inventory.AddItem(itemID, count);
-}
-
-bool Player::UseItem(EItemID itemID, int count)
-{
-	if (m_inventory.UseItem(itemID, count))
-	{
-		LOG_D("아이템 사용: %d개", count);
-		return true;
-	}
-	LOG_D("아이템 부족");
-	return false;
 }
 
 void Player::Draw()

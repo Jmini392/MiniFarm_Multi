@@ -94,9 +94,6 @@
     <ClCompile Include="Source\Game\Inventory.cpp">
       <Filter>소스 파일\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\StaticProp.cpp">
-      <Filter>소스 파일\Game</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Render\TextRenderer.cpp">
       <Filter>소스 파일\Rendering</Filter>
     </ClCompile>

@@ -6,8 +6,6 @@ struct WaterParticle {
     glm::vec3 position;
     glm::vec3 velocity;
     float life;
-    float maxLife;
-    float size;
 };
 
 class WaterParticleSystem {

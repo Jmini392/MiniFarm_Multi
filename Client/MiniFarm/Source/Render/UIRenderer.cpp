@@ -9,7 +9,7 @@ std::shared_ptr<Shader> UIRenderer::s_shader = nullptr;
 
 void UIRenderer::Init()
 {
-	// Fullscreen quad vertices
+	// 화면 사각형 정점
 	float vertices[] = {
 		// pos        // uv
 		0.0f, 0.0f,   0.0f, 0.0f,

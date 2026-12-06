@@ -46,10 +46,6 @@ bool RecvBuffer::Append(const char* data, int size)
         m_packets.push(packet);
         LeaveCriticalSection(&m_cs);
 
-        //LOG("패킷 완성: 크기=%u, 타입=%u",
-        //    (unsigned int)header.size,
-        //    (unsigned int)header.type);
-
         // 큐에 넣은 부분만 제거한다.
         m_buffer.erase(m_buffer.begin(),m_buffer.begin() + header.size);
     }

@@ -44,27 +44,6 @@ glm::vec3 CollisionSystem::TryMove(GameObject* obj, const glm::vec3& desiredPos)
     return newPos;
 }
 
-void CollisionSystem::CheckCollisions()
-{
-    auto& objects = SceneManager::GetObjects();
-
-    for (auto& obj : objects)
-    {
-        if (!obj->m_collider) continue;
-
-        for (auto& other : objects)
-        {
-            if (other.get() == obj.get()) continue;
-            if (!other->m_collider) continue;
-
-            if (obj->m_collider->Intersects(other->m_collider.get()))
-            {
-                obj->OnCollision(other.get());
-            }
-        }
-    }
-}
-
 bool CollisionSystem::IsVerticalObstacle(GameObject* obj, GameObject* other)
 {
     BoxCollider* objBoxCollider = dynamic_cast<BoxCollider*>(obj->m_collider.get());

@@ -64,6 +64,15 @@ namespace ShopLogic
     enum class TradeFailure : std::uint8_t;
 }
 
+// 월드 객체의 종류이자 S2C_ADD_OBJECT_PACKET의 objectType 값. Field·House·Boat는 배치 데이터의 type이고 Crow는 서버가 만든다
+enum class WorldObjectType : unsigned char
+{
+	Field = 0,
+	House = 1,
+	Boat = 2,
+	Crow = 3,
+};
+
 #pragma pack(push, 1)
 struct PacketHeader {
 	unsigned char size;
@@ -160,7 +169,7 @@ struct S2C_ADD_OBJECT_PACKET
 {
     PacketHeader header;
     std::int32_t objectId;       // 서버와 클라이언트가 같은 객체에 같은 번호를 쓴다
-    unsigned char objectType;    // 객체 종류: 0 밭(Field), 1 집(House), 2 보트(Boat), 3 까마귀(Crow)
+    unsigned char objectType;    // 객체 종류 (WorldObjectType)
     float pos[3];
     float rot[3];
     float scale[3];

@@ -5,7 +5,7 @@ class DataTable
 {
 public:
     static void Init();
-    // Missing data returns nullptr without inserting a default crop.
+    // 없는 작물이면 기본값을 넣지 않고 nullptr를 돌려준다
     static const CropData* GetCrop(EItemID  id);
     static const ObjectInfo* GetObjectInfo(const std::string& type);
 

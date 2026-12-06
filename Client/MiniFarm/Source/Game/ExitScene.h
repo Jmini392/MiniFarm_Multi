@@ -14,5 +14,4 @@ private:
 	std::shared_ptr<GameObject> m_boat;
 	float m_blinkTime = 0.f;
 	float m_fade = 0.0f;
-	bool m_startFade = false;
 };

@@ -176,8 +176,6 @@ void WaterParticleSystem::Watering(const glm::vec3& centerPos) {
 
         particle.position = centerPos + glm::vec3(offsetX, 3.f, offsetZ);
         particle.velocity = glm::vec3(posDist(gen) * 0.2f, -2.f - speedDist(gen), posDist(gen) * 0.2f);
-        particle.maxLife = lifeDist(gen);
-        particle.life = particle.maxLife;
-        particle.size = 0.04f;
+        particle.life = lifeDist(gen);
     }
 }

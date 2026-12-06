@@ -14,12 +14,9 @@ public:
     Crop(const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& scale,
         const std::string& model, const std::string& texture);
 
-	void SetCropID(EItemID id) { if (!IsServerManaged()) m_state.id = id; }
-    void SetCropState(EItemID newID, int newLevel);
-    // Apply the full server state without resetting water or growth time.
+    // 서버에서 받은 상태 전체를 물·성장 시간까지 그대로 적용한다
     bool ApplyServerState(const CropState& state);
     void Update(int dt) override;
-    void AddWater(float amount);
     virtual void OnInteract(Player* player) override;
 
     float GetWaterProgress() const;

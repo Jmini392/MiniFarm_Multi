@@ -31,19 +31,12 @@ void ExitScene::Update(int dt)
 {
 	m_boat->m_pos.z -= 1.0f;
 	m_boat->m_pos.y -= 0.01f;
-	m_boat->m_rot.z = sin(dt / 1000.f * 1.5f) * 30.f;
 
 	m_blinkTime += dt * 0.001f;
-	m_startFade = true;
 
-	if (m_startFade)
-	{
-		m_fade += dt * 0.0001f;
-		if (m_fade >= 1.0f)
-		{
-			exit(0);
-		}
-	}
+	m_fade += dt * 0.0001f;
+	if (m_fade >= 1.0f)
+		exit(0);
 }
 
 void ExitScene::Draw()
@@ -57,11 +50,9 @@ void ExitScene::Draw()
 
 	if (sin(m_blinkTime * 4.0f) > 0.0f)
 		TextRenderer::Draw("Congratulations on your escape!", WINDOW_W / 2, WINDOW_H / 2 - 50, 2, glm::vec3(0.f));
-	if (m_startFade)
-	{
-		glm::vec4 fadeColor = { 0, 0, 0, glm::clamp(m_fade, 0.f, 1.f) };
-		UIRenderer::DrawCenter(TextureLoader::Load("Assets/black.png"), { 0.5f,0.5f }, 2.0f, fadeColor);
-	}
+
+	glm::vec4 fadeColor = { 0, 0, 0, glm::clamp(m_fade, 0.f, 1.f) };
+	UIRenderer::DrawCenter(TextureLoader::Load("Assets/black.png"), { 0.5f,0.5f }, 2.0f, fadeColor);
 }
 
 void ExitScene::DrawWorld()

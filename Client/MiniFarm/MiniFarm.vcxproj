@@ -51,7 +51,6 @@
     <ClCompile Include="Source\Game\Player.cpp" />
     <ClCompile Include="Source\Core\SceneManager.cpp" />
     <ClCompile Include="Source\Render\Shader.cpp" />
-    <ClCompile Include="Source\Game\StaticProp.cpp" />
     <ClCompile Include="Source\Render\TextRenderer.cpp" />
     <ClCompile Include="Source\Render\UIRenderer.cpp" />
     <ClCompile Include="Source\Render\TextureLoader.cpp" />

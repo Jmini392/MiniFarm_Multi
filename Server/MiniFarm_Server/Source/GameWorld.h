@@ -9,9 +9,6 @@
 #include "../../../Shared/Protocol.h"
 #include <optional>
 
-// 월드 객체의 종류. Field·House·Boat는 배치 데이터(Interactable_props_pos.json)의 type이고, Crow는 서버가 만든다
-enum class WorldObjectType { Field, House, Boat, Crow };
-
 // 월드에 배치된 객체 하나. 위치·회전·크기는 JSON 값 그대로이며 클라이언트의 x·회전 y 반전은 적용하지 않았다
 struct WorldObject {
 	int objectId = -1; // 월드 객체 ID. 서버와 클라이언트가 같은 객체에 같은 번호를 쓴다

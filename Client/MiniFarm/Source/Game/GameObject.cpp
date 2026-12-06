@@ -1,4 +1,4 @@
-#include "PCH.H"
+#include "PCH.h"
 #include "GameObject.h"
 #include "Shader.h"
 #include "Collider.h"

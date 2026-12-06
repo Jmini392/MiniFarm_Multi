@@ -4,6 +4,7 @@
 #include "TitleScene.h"
 #include "InputManager.h"
 #include "NetworkClient.h"
+#include "DebugDrawer.h"
 #ifdef _DEBUG
 #include "Common/GameConfig.h"
 #include "Shared/Protocol.h"
@@ -20,6 +21,7 @@ void SceneManager::Init(NetworkClient* networkClient)
 
 	SetScene(std::make_unique<TitleScene>());
 	s_mainShader.Init("Shaders/main.vert", "Shaders/main.frag");
+	DebugDrawer::Init(&s_mainShader);
 }
 
 NetworkClient& SceneManager::GetNetworkClient()
@@ -47,7 +49,7 @@ void SceneManager::Update(int)
 
 void SceneManager::Draw()
 {
-	glm::vec3 color = s_currentScene->GetClearColor();
+	glm::vec3 color = s_currentScene ? s_currentScene->GetClearColor() : glm::vec3(0.f);
 	glClearColor(color.r, color.g, color.b, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -91,7 +93,7 @@ Camera& SceneManager::GetCamera()
 	return s_currentScene->GetCamera();
 }
 
-void SceneManager::InputTestKey(char key)
+void SceneManager::OnKeyDown(char key)
 {
 	if (auto* title = dynamic_cast<TitleScene*>(s_currentScene.get()))
 		title->OnKeyDown(static_cast<unsigned char>(key));
@@ -100,9 +102,13 @@ void SceneManager::InputTestKey(char key)
 	{
 	case 't':
 	{
-		static bool bShowCursor = false;
-		bShowCursor = !bShowCursor;
-		InputManager::SetUIMode(bShowCursor);
+		InputManager::SetUIMode(!InputManager::IsUIMode());
+		break;
+	}
+	case 'p':
+	{
+		// 충돌 박스 표시 켜기/끄기
+		DebugDrawer::Toggle();
 		break;
 	}
 #ifdef _DEBUG
@@ -116,7 +122,7 @@ void SceneManager::InputTestKey(char key)
 		if (!GameConfig::ServerFarmingEnabled)
 		{
 			if (key == 'c')
-				ingame->TestAddMoney(GOAL_MONEY);
+				ingame->TestAddMoney(GameConfig::ESCAPE_GOLD);
 			break;
 		}
 

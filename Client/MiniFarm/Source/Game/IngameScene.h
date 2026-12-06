@@ -34,7 +34,6 @@ public:
 	void ApplyLoginInfo(const S2C_LOGIN_INFO_PACKET& info);
 	void ApplyInventoryCounts(const InventoryCounts& counts);
 	void ApplyServerWalletBalance(int balance);
-	int GetServerWalletBalance() const { return m_serverWalletBalance; }
 	bool AddWorldObject(const S2C_ADD_OBJECT_PACKET& packet);
 	bool ApplyMoveObject(const S2C_MOVE_OBJECT_PACKET& packet);
 	bool ApplyEquipObject(const S2C_EQUIP_OBJECT_PACKET& packet);
@@ -48,23 +47,14 @@ private:
 	int m_playerId = -1;
 
 	SharedWallet m_wallet;
-	int m_serverWalletBalance = -1; // No server balance has arrived yet.
+	int m_serverWalletBalance = -1; // 아직 서버 잔액을 받지 못했으면 -1
 	Player* m_player = nullptr;
 	float m_serverDayTime = 12.f;
 	std::vector<std::shared_ptr<Crop>> m_crops;
 	int m_shopCount = 0;
 
-	struct MoveState
-	{
-		glm::vec3 position{ 0.f };
-		float yaw = 0.f;
-		bool isMoving = false;
-		bool isAirborne = false;
-	};
-
-	std::unordered_map<int, MoveState> m_moveStates;
 	std::unordered_map<int, std::shared_ptr<OtherPlayer>> m_OtherPlayers;
-	std::unordered_map<int, EItemID> m_pendingEquipment; // Received before the player is created.
+	std::unordered_map<int, EItemID> m_pendingEquipment; // 상대 플레이어가 만들어지기 전에 받은 장비
 
 	const float LIGHT_WIDTH = 20.f;
 	const float LIGHT_HEIGHT = 40.f;

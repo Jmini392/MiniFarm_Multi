@@ -1,6 +1,7 @@
 #include "PCH.h"
 #include "InputManager.h"
 #include "SceneManager.h"
+#include <cctype>
 
 std::array<bool, 256> InputManager::s_keys;
 std::array<bool, 256> InputManager::s_prevKeys;
@@ -36,13 +37,15 @@ void InputManager::Update()
 
 void InputManager::KeyDown(unsigned char key, int x, int y)
 {
+	key = static_cast<unsigned char>(std::tolower(key));
 	s_keys[key] = true;
 
-	SceneManager::InputTestKey(key);
+	SceneManager::OnKeyDown(key);
 }
 
 void InputManager::KeyUp(unsigned char key, int x, int y)
 {
+	key = static_cast<unsigned char>(std::tolower(key));
 	s_keys[key] = false;
 }
 
@@ -54,14 +57,6 @@ bool InputManager::IsKeyDown(unsigned char key)
 bool InputManager::IsKeyPressed(unsigned char key)
 {
 	return (s_keys[key] && !s_prevKeys[key]);
-}
-
-void InputManager::MouseButton(int button, int state, int x, int y)
-{
-	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
-	{
-		return;
-	}
 }
 
 void InputManager::MouseMove(int x, int y)

@@ -5,21 +5,6 @@
 
 Inventory::Inventory() = default;
 
-bool Inventory::AddItem(EItemID id, int count)
-{
-    return m_core.AddItem(id, count);
-}
-
-bool Inventory::UseItem(EItemID id, int count)
-{
-    return m_core.UseItem(id, count);
-}
-
-bool Inventory::HasItem(EItemID id) const
-{
-    return m_core.HasItem(id);
-}
-
 void Inventory::DrawUI() const
 {
 	glm::vec3 tcolor{ 0.f };

@@ -37,16 +37,6 @@ Crop::Crop(const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& scale,
 	m_model = ModelCache::Get(model, texture);
 }
 
-void Crop::SetCropState(EItemID newID, int newLevel)
-{
-    // 서버가 관리하는 밭은 수신한 상태로만 바뀐다.
-    if (IsServerManaged())
-        return;
-
-    CropLogic::ResetState(m_state, newID, newLevel);
-    RefreshModelFromState();
-}
-
 bool Crop::ApplyServerState(const CropState& state)
 {
     // 작물 종류와 모델 범위를 확인한 뒤 적용해야 잘못된 인덱스 접근을 막을 수 있다.
@@ -117,15 +107,6 @@ void Crop::Update(int dt)
 }
 
 
-void Crop::AddWater(float amount)
-{
-    // 서버가 관리하는 밭은 수신한 상태로만 바뀐다.
-    if (IsServerManaged())
-        return;
-
-	CropLogic::AddWater(m_state, amount);
-}
-
 void Crop::OnInteract(Player* player)
 {
     if (player == nullptr)
@@ -133,7 +114,7 @@ void Crop::OnInteract(Player* player)
 
     if (GameConfig::ServerFarmingEnabled)
     {
-        // Never fall back to local farming for an unregistered or uninitialized field.
+        // 서버에 등록되지 않았거나 초기 상태를 아직 못 받은 밭은 요청하지 않는다
         if (m_netId < 0 || !m_receivedInitialState)
         {
             LOG_D("Field request skipped: initial server state is not ready (objectId=%d)", m_netId);
@@ -265,6 +246,8 @@ void Crop::DrawBar()
 	glm::mat4 proj = SceneManager::GetCamera().GetProj(WINDOW_W / (float)WINDOW_H);
 
 	glm::vec4 clip = proj * view * glm::vec4(worldPos, 1.0f);
+	if (clip.w <= 0.f)
+		return;
 	glm::vec3 ndc = glm::vec3(clip) / clip.w;
 
 	glm::vec2 uiPos = { ndc.x * 0.5f + 0.5f, ndc.y * 0.5f + 0.5f };

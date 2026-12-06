@@ -66,69 +66,13 @@ bool BoxCollider::Intersects(const Collider* other) const
 	const BoxCollider* box = dynamic_cast<const BoxCollider*>(other);
 	if (!box) return false;
 
-	// AABB intersects?
+	// 두 AABB가 겹치는지
 	return !(m_worldMax.x < box->m_worldMin.x ||
 		m_worldMin.x > box->m_worldMax.x ||
 		m_worldMax.y < box->m_worldMin.y ||
 		m_worldMin.y > box->m_worldMax.y ||
 		m_worldMax.z < box->m_worldMin.z ||
 		m_worldMin.z > box->m_worldMax.z);
-}
-
-bool BoxCollider::IntersectSegment(const glm::vec3& start, const glm::vec3& end, glm::vec3& hitPoint, float* outT) const
-{
-	float t;
-	glm::vec3 dir = end - start;
-	glm::vec3 invDir = 1.0f / dir;
-
-	float tMin = 0.0f;
-	float tMax = 1.0f;  // segment range is 0~1
-
-	for (int i = 0; i < 3; i++)
-	{
-		float t1 = (m_worldMin[i] - start[i]) * invDir[i];
-		float t2 = (m_worldMax[i] - start[i]) * invDir[i];
-
-		float tNear = glm::min(t1, t2);
-		float tFar = glm::max(t1, t2);
-
-		tMin = glm::max(tMin, tNear);
-		tMax = glm::min(tMax, tFar);
-
-		if (tMax < tMin)
-			return false; // no collision
-	}
-
-	*outT = tMin;
-	hitPoint = start + dir * tMin;
-	return true;
-}
-
-bool BoxCollider::Raycast(const glm::vec3& origin, const glm::vec3& dir, float& outT, glm::vec3& outHit) const
-{
-	float tMin = 0.0f;
-	float tMax = 10000.0f; // 충분히 큰 값
-
-	glm::vec3 invDir = 1.0f / dir;
-
-	for (int i = 0; i < 3; i++)
-	{
-		float t1 = (m_worldMin[i] - origin[i]) * invDir[i];
-		float t2 = (m_worldMax[i] - origin[i]) * invDir[i];
-
-		float tNear = glm::min(t1, t2);
-		float tFar = glm::max(t1, t2);
-
-		tMin = glm::max(tMin, tNear);
-		tMax = glm::min(tMax, tFar);
-
-		if (tMax < tMin)
-			return false;
-	}
-
-	outT = tMin;
-	outHit = origin + dir * tMin;
-	return true;
 }
 
 void BoxCollider::DrawDebug()

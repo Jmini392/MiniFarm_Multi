@@ -18,8 +18,6 @@ public:
         float scale,
         const glm::vec3& color);
 
-    static void SetSpacing(float s) { s_spacing = s; }
-
 private:
     static float CalcTextWidth(const std::string& text, float scale);
 

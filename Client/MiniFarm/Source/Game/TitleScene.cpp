@@ -32,8 +32,7 @@ void TitleScene::Update(int dt)
 {
 	bool StartPressed = InputManager::IsKeyPressed(' ');
 
-	// 타이틀에서도 이전 키 상태를 갱신한다.
-	// 접속 실패 후 키를 놓고 다시 누르면 재시도할 수 있다.
+	// 타이틀에서도 이전 키 상태를 갱신해, 접속 실패 후 키를 다시 누르면 재시도할 수 있게 한다
 	InputManager::Update();
 
 	auto& networkClient = SceneManager::GetNetworkClient();
@@ -75,7 +74,6 @@ void TitleScene::Update(int dt)
 		}
 	}
 
-	m_blinkTime += dt * 0.001f;
 	m_camera.AddYaw(0.01f * dt);
 	m_camera.FollowTarget(glm::vec3(0.f));
 }

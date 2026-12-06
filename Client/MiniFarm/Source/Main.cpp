@@ -30,7 +30,6 @@ void main(int argc, char** argv) {
 	glutKeyboardFunc(InputManager::KeyDown);
 	glutKeyboardUpFunc(InputManager::KeyUp);
 
-	glutMouseFunc(InputManager::MouseButton);
 	glutPassiveMotionFunc(InputManager::MouseMove);
 	glutDisplayFunc(SceneManager::Draw);
 	glutReshapeFunc(SceneManager::Reshape);

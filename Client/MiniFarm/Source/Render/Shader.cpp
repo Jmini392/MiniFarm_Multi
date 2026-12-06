@@ -103,13 +103,6 @@ void Shader::SetFloat(float v, const char* name)
         glUniform1f(loc, v);
 }
 
-void Shader::SetInt(int v, const char* name)
-{
-    GLint loc = glGetUniformLocation(m_programID, name);
-    if (loc != -1)
-        glUniform1i(loc, v);
-}
-
 
 void Shader::BeginDebugDraw(const glm::vec3& color)
 {
