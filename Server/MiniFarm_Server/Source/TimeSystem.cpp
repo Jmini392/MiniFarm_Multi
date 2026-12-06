@@ -15,21 +15,7 @@ void TimeSystem::Update(int dt)
 	m_dayTime = std::fmod(m_dayTime, DAY_CYCLE);
 }
 
-float TimeSystem::GetDayProgress() const
-{
-	if (m_dayTime >= DAY_START && m_dayTime < DAY_END)
-	{
-		return (m_dayTime - DAY_START) / (DAY_END - DAY_START);
-	}
-	return 0.f;
-}
-
 bool TimeSystem::IsDaytime() const
 {
 	return m_dayTime >= DAY_START && m_dayTime < DAY_END;
-}
-
-bool TimeSystem::IsNighttime() const
-{
-	return !IsDaytime();
 }

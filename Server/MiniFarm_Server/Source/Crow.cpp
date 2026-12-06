@@ -260,13 +260,3 @@ int CrowSystem::AddCrow(const Vec3f& pos) {
 
 	return crow.id;
 }
-
-CrowState* CrowSystem::GetCrow(int crowId) {
-	// 까마귀는 지워지지 않으므로 ID에서 순서를 바로 알 수 있다
-	const int index = crowId - CROW_ID_BASE;
-	if (index < 0 || index >= (int)m_crows.size()) {
-		return nullptr;
-	}
-
-	return &m_crows[index];
-}

@@ -6,4 +6,4 @@
 bool SendCrows(int sessionId);
 
 // 모든 까마귀의 현재 위치를 S2C_MOVE_OBJECT로 초기 동기화가 끝난 접속자에게 보낸다. Update 스레드가 매 갱신마다 호출한다
-void BroadcastCrowMoves();
+void SendCrowMoves();

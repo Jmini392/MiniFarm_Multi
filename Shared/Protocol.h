@@ -160,7 +160,7 @@ struct S2C_ADD_OBJECT_PACKET
 {
     PacketHeader header;
     std::int32_t objectId;       // 서버와 클라이언트가 같은 객체에 같은 번호를 쓴다
-    unsigned char objectType;    // 객체 종류: 0 밭(Field), 1 집(House), 2 보트(Boat)
+    unsigned char objectType;    // 객체 종류: 0 밭(Field), 1 집(House), 2 보트(Boat), 3 까마귀(Crow)
     float pos[3];
     float rot[3];
     float scale[3];

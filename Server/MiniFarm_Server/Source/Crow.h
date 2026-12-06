@@ -36,12 +36,9 @@ class CrowSystem {
 public:
 	// 까마귀를 만들고 ID를 돌려준다. 좌표가 유한한 값이 아니면 -1. 송신은 하지 않는다
 	int AddCrow(const Vec3f& pos);
-	// 해당 까마귀, 없으면 nullptr
-	CrowState* GetCrow(int crowId);
 	const std::vector<CrowState>& GetCrows() const { return m_crows; }
 
-	// 까마귀를 배회시키거나 작물이 있는 밭으로 날려 보내고, 플레이어가 다가오면 도망가게 한다.
-	// world는 읽기만 하고, 이번에 까마귀가 다 먹은 밭 ID를 eatenFieldIds에 넣는다 (밭을 바꾸는 것은 GameWorld가 한다)
+	// 까마귀를 배회·밭 접근·도주시키고, 이번에 다 먹은 밭 ID를 eatenFieldIds에 넣는다. world는 읽기만 한다 (밭은 GameWorld가 바꾼다)
 	void Update(int dtMs, const GameWorld& world, std::vector<int>& eatenFieldIds);
 
 private:

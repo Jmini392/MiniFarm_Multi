@@ -8,12 +8,9 @@ public:
 	void Update(int dt);
 
 	float GetDayTime() const { return m_dayTime; }
-	float GetDayProgress() const;
 	bool IsDaytime() const;
-	bool IsNighttime() const;
 
 	void SetDayTime(float time) { m_dayTime = time; }
-	void SetTimeSpeed(float speed) { m_timeSpeed = speed; }
 
 private:
 	float m_dayTime;

@@ -42,7 +42,7 @@ public:
     InventoryCore& GetInventory() { return m_inventory; }
 
 private:
-    int m_lastSentWalletBalance = -1; // No balance has been sent yet.
+    int m_lastSentWalletBalance = -1; // 아직 보낸 잔액이 없으면 -1
     bool m_fieldSyncReady = false; // 객체·밭·플레이어 초기 전송을 모두 마친 뒤 변경 상태를 받는다.
 
     int m_id;                                   // 플레이어를 식별하는 ID

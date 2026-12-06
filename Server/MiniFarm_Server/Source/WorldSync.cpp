@@ -366,7 +366,7 @@ bool SendTimeSync(int sessionId)
 	return SendToClient(sessionId, reinterpret_cast<const char*>(&sync));
 }
 
-void BroadcastTimeSync()
+void SendTimeSyncToAll()
 {
 	S2C_TIME_SYNC_PACKET sync{};
 	sync.header.size = static_cast<unsigned char>(sizeof(sync));

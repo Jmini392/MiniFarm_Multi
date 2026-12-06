@@ -18,7 +18,7 @@ bool SendCrows(int sessionId)
 		add.header.size = (unsigned char)sizeof(add);
 		add.header.type = S2C_ADD_OBJECT;
 		add.objectId = crow.id;
-		add.objectType = 3; // 까마귀
+		add.objectType = (unsigned char)WorldObjectType::Crow;
 		add.pos[0] = crow.pos.x; add.pos[1] = crow.pos.y; add.pos[2] = crow.pos.z;
 		add.rot[1] = crow.yaw;
 		add.scale[0] = CROW_SCALE; add.scale[1] = CROW_SCALE; add.scale[2] = CROW_SCALE;
@@ -30,7 +30,7 @@ bool SendCrows(int sessionId)
 	return true;
 }
 
-void BroadcastCrowMoves()
+void SendCrowMoves()
 {
 	// 까마귀 위치와 받을 사람을 잠금 안에서 복사하고, 전송은 잠금 없이 한다
 	g_world.Lock();

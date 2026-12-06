@@ -71,20 +71,20 @@ DWORD WINAPI UpdateThread(LPVOID arg) {
 		int dt = (int)(now - last); // 지난 시간(ms)
 		last = now;
 
-			g_world.Lock();
-			g_world.Update(dt);
-			g_world.Unlock();
+		g_world.Lock();
+		g_world.Update(dt);
+		g_world.Unlock();
 
 		// 월드 잠금을 해제한 뒤, 접속 초기화가 끝난 클라이언트에 변경 상태를 보낸다.
 		SendChangedFieldStates();
 		SendChangedWalletBalances();
-		BroadcastCrowMoves();
+		SendCrowMoves();
 
 		timeSyncElapsedMs += dt;
 		if (timeSyncElapsedMs >= TIME_SYNC_INTERVAL_MS)
 		{
 			timeSyncElapsedMs %= TIME_SYNC_INTERVAL_MS;
-			BroadcastTimeSync();
+			SendTimeSyncToAll();
 		}
 	}
 	return 0;

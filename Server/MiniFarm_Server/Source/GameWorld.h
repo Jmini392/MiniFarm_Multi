@@ -9,8 +9,8 @@
 #include "../../../Shared/Protocol.h"
 #include <optional>
 
-// 월드에 배치되는 상호작용 객체의 종류 (Interactable_props_pos.json의 type과 같다)
-enum class WorldObjectType { Field, House, Boat };
+// 월드 객체의 종류. Field·House·Boat는 배치 데이터(Interactable_props_pos.json)의 type이고, Crow는 서버가 만든다
+enum class WorldObjectType { Field, House, Boat, Crow };
 
 // 월드에 배치된 객체 하나. 위치·회전·크기는 JSON 값 그대로이며 클라이언트의 x·회전 y 반전은 적용하지 않았다
 struct WorldObject {
@@ -32,21 +32,21 @@ const int WORLD_OBJECT_ID_BASE = 1000;
 
 // 잠금을 해제한 뒤에도 로그와 디버거에서 확인할 수 있는 값의 사본이다.
 struct FieldInteractResult {
-    FieldInteractStatus status = FieldInteractStatus::PlayerNotReady;
-    EItemID equippedTool = EItemID::Empty;
-    CropState before;
-    CropState after;
-    int seedCountBefore = -1; // 씨앗을 선택하지 않은 경우 -1
-    int seedCountAfter = -1;
-    double distanceSquared = -1.0; // 거리 검사 전이면 -1
+	FieldInteractStatus status = FieldInteractStatus::PlayerNotReady;
+	EItemID equippedTool = EItemID::Empty;
+	CropState before;
+	CropState after;
+	int seedCountBefore = -1; // 씨앗을 선택하지 않은 경우 -1
+	int seedCountAfter = -1;
+	double distanceSquared = -1.0; // 거리 검사 전이면 -1
 };
 
 const char* GetFieldInteractStatusName(FieldInteractStatus status);
 
 struct ShopTradeResult {
-    ShopLogic::TradeResult trade;
-    InventoryCounts counts;
-    int balance;
+	ShopLogic::TradeResult trade;
+	InventoryCounts counts;
+	int balance;
 };
 
 // 서버의 게임 월드. 여러 스레드가 함께 쓰므로 읽거나 바꾸는 동안에는 Lock()/Unlock()으로 감싸야 한다
@@ -71,21 +71,20 @@ public:
 	PlayerState* GetPlayer(int sessionId);
 	// 해당 플레이어의 인벤토리, 없으면 nullptr
 	InventoryCore* GetInventory(int sessionId);
-    // The caller holds the world lock while reading inventory counts.
-    static InventoryCounts ReadInventoryCounts(const InventoryCore& inventory);
+	// 인벤토리의 씨앗·작물 수량을 패킷용으로 읽는다. Lock()을 잡고 호출한다
+	static InventoryCounts ReadInventoryCounts(const InventoryCore& inventory);
 
-    // These methods lock the world and return a copy of the result and state.
-    // nullopt means the player is absent or has not finished joining the world.
-    std::optional<ShopTradeResult> BuySeed(int sessionId, EItemID seedId, int count);
-    std::optional<ShopTradeResult> SellCrop(int sessionId, EItemID cropId, int count);
+	// 상점 구매·판매 결과와 상태의 사본을 돌려준다. Lock()을 잡고 호출하며, 플레이어가 없거나 접속 중이면 nullopt
+	std::optional<ShopTradeResult> BuySeed(int sessionId, EItemID seedId, int count);
+	std::optional<ShopTradeResult> SellCrop(int sessionId, EItemID cropId, int count);
 
 	// 빈 밭을 등록한다. 음수 ID나 중복 ID는 거부하며 기존 상태를 유지한다.
 	bool AddField(int objectId);
 	// 해당 밭의 상태, 없으면 nullptr. 조회만으로 밭을 만들지 않는다.
 	FieldState* GetField(int objectId);
 
-    // 위치·장비·밭·개인 수량을 검사하고 밭갈이 또는 파종을 처리한다. 임계영역을 잡은 채로 호출하며 송신은 하지 않는다.
-    FieldInteractResult InteractField(int sessionId, int objectId);
+	// 위치·장비·밭·개인 수량을 검사하고 밭갈이 또는 파종을 처리한다. 임계영역을 잡은 채로 호출하며 송신은 하지 않는다.
+	FieldInteractResult InteractField(int sessionId, int objectId);
 	// 객체·밭·플레이어 초기 전송을 끝낸 ID 목록. 호출하는 쪽이 임계영역을 잡는다.
 	std::vector<int> GetFieldSyncPlayers() const;
 
@@ -121,8 +120,8 @@ public:
 	void BeginRoundEnding() { m_roundEnding = true; }
 
 private:
-    enum class ShopAction { Buy, Sell };
-    std::optional<ShopTradeResult> TradeShopItem(int sessionId, ShopAction action, EItemID itemId, int count);
+	enum class ShopAction { Buy, Sell };
+	std::optional<ShopTradeResult> TradeShopItem(int sessionId, ShopAction action, EItemID itemId, int count);
 
 	CriticalSection m_cs; // 월드 보호용 임계영역
 	CropTable m_cropTable; // 작물 설정
