@@ -8,27 +8,10 @@
 #include "CollisionSystem.h"
 #include "IInteractable.h"
 #include "Shop.h"
-#include "Common/ShopLogic.h"
-#include "Common/GameConfig.h"
 #include "Shader.h"
 
 
-namespace
-{
-    void ReportTradeFailure(const ShopLogic::TradeResult& result)
-    {
-#ifdef _DEBUG
-        const char* message = ShopLogic::GetTradeFailureMessage(result.reason);
-        LOG_D("Trade failed: %s (reason=%d, total=%d)", message ? message : "Trade failed.",
-            static_cast<int>(result.reason), result.totalPrice);
-#else
-        (void)result;
-#endif
-    }
-}
-
-Player::Player(SharedWallet& wallet)
-    : m_wallet(wallet)
+Player::Player()
 {
 	m_model = std::make_shared<Model>("Models/player_body.obj", "Models/player.png");
 	m_limbs.emplace_back("Models/player_left_arm.obj", "Models/player.png");
@@ -267,80 +250,15 @@ void Player::TryUpdateInteractTarget()
 
 void Player::BuySeed(EItemID seedID, int count)
 {
-    if (GameConfig::ServerFarmingEnabled)
-    {
-        if (!SceneManager::GetNetworkClient().SendShopBuyRequest(seedID, count))
-            LOG_E("Failed to send shop buy request.");
-        return;
-    }
-
-	const CropData* data = nullptr;
-	switch (seedID)
-	{
-	case EItemID::SeedCarrot:
-		data = DataTable::GetCrop(EItemID::Carrot);
-		break;
-	case EItemID::SeedCabbage:
-		data = DataTable::GetCrop(EItemID::Cabbage);
-		break;
-	default:
-		ReportTradeFailure({ false, 0, ShopLogic::TradeFailure::InvalidItem });
-		return;
-	}
-	if (!data)
-	{
-		ReportTradeFailure({ false, 0, ShopLogic::TradeFailure::InvalidPrice });
-		return;
-	}
-	auto result = ShopLogic::BuySeed(m_inventory.Core(), m_wallet, seedID, count, *data);
-	if (result.success)
-	{
-		LOG_D("%s를 %d개 구매 (-%d원) ", data->name.c_str(), count, result.totalPrice);
-	}
-	else
-	{
-		ReportTradeFailure(result);
-	}
+    // 가격·잔액·수량은 서버가 확인하고 결과를 보내 준다
+    if (!SceneManager::GetNetworkClient().SendShopBuyRequest(seedID, count))
+        LOG_E("Failed to send shop buy request.");
 }
 
 void Player::SellCrop(EItemID cropID, int count)
 {
-    if (GameConfig::ServerFarmingEnabled)
-    {
-        if (!SceneManager::GetNetworkClient().SendShopSellRequest(cropID, count))
-            LOG_E("Failed to send shop sell request.");
-        return;
-    }
-
-	const CropData* data = nullptr;
-	switch (cropID)
-	{
-	case EItemID::Carrot:
-		data = DataTable::GetCrop(EItemID::Carrot);
-		break;
-	case EItemID::Cabbage:
-		data = DataTable::GetCrop(EItemID::Cabbage);
-		break;
-	default:
-		ReportTradeFailure({ false, 0, ShopLogic::TradeFailure::InvalidItem });
-		return;
-	}
-
-	if (!data)
-	{
-		ReportTradeFailure({ false, 0, ShopLogic::TradeFailure::InvalidPrice });
-		return;
-	}
-	auto result = ShopLogic::SellCrop(m_inventory.Core(), m_wallet, cropID, count, *data);
-	if (result.success)
-	{
-		LOG_D("아이템 사용: %d개", count);
-		LOG_D("%s를 %d개 판매 (+%d원) ", data->name.c_str(), count, result.totalPrice);
-	}
-	else
-	{
-		ReportTradeFailure(result);
-	}
+    if (!SceneManager::GetNetworkClient().SendShopSellRequest(cropID, count))
+        LOG_E("Failed to send shop sell request.");
 }
 
 void Player::Draw()

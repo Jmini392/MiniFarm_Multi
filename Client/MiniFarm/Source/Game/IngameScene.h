@@ -5,7 +5,6 @@
 #include "Player.h"
 #include "Shader.h"
 #include "Crop.h"
-#include "Common/SharedWallet.h"
 #include <unordered_map>
 
 class OtherPlayer;
@@ -29,8 +28,6 @@ public:
 	void SetupCameraAndLight();
 	void UpdateDayNightCycle();
 
-	void TestAddMoney(int amount);
-
 	void ApplyLoginInfo(const S2C_LOGIN_INFO_PACKET& info);
 	void ApplyInventoryCounts(const InventoryCounts& counts);
 	void ApplyServerWalletBalance(int balance);
@@ -46,7 +43,6 @@ public:
 private:
 	int m_playerId = -1;
 
-	SharedWallet m_wallet;
 	int m_serverWalletBalance = -1; // 아직 서버 잔액을 받지 못했으면 -1
 	Player* m_player = nullptr;
 	float m_serverDayTime = 12.f;

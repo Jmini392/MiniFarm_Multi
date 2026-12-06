@@ -23,7 +23,7 @@ void IngameScene::Init()
 
 	m_objects.clear();
 	m_camera.Init();
-	auto player = std::make_shared<Player>(m_wallet);
+	auto player = std::make_shared<Player>();
 	m_player = player.get();
 	AddObject(player);
 	m_OtherPlayers.clear();
@@ -171,11 +171,6 @@ void IngameScene::UpdateDayNightCycle()
 	}
 }
 
-void IngameScene::TestAddMoney(int amount)
-{
-	m_wallet.AddMoney(amount);
-}
-
 void IngameScene::ApplyServerWalletBalance(int balance)
 {
 	m_serverWalletBalance = balance;
@@ -300,7 +295,7 @@ bool IngameScene::ApplyMoveObject(const S2C_MOVE_OBJECT_PACKET& packet)
 	// 처음 받은 플레이어라면 객체를 생성한다.
 	if (it == m_OtherPlayers.end())
 	{
-		auto otherplayer = std::make_shared<OtherPlayer>(packet.objectId,m_wallet);
+		auto otherplayer = std::make_shared<OtherPlayer>(packet.objectId);
 
 		// 이동보다 먼저 받은 장비가 있다면 생성 시 적용한다.
 		auto pending = m_pendingEquipment.find(packet.objectId);

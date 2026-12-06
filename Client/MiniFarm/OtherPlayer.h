@@ -5,7 +5,7 @@
 class OtherPlayer : public Player
 {
 public:
-    OtherPlayer(int playerId, SharedWallet& wallet);
+    explicit OtherPlayer(int playerId);
 
     void SetMoveTarget(const glm::vec3& position, float yaw, bool isMoving, bool isAirborne);
 

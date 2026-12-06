@@ -6,7 +6,6 @@
 #include "NetworkClient.h"
 #include "DebugDrawer.h"
 #ifdef _DEBUG
-#include "Common/GameConfig.h"
 #include "Shared/Protocol.h"
 #endif
 
@@ -118,13 +117,6 @@ void SceneManager::OnKeyDown(char key)
 		auto* ingame = dynamic_cast<IngameScene*>(s_currentScene.get());
 		if (ingame == nullptr || !InputManager::IsKeyPressed(key))
 			break;
-
-		if (!GameConfig::ServerFarmingEnabled)
-		{
-			if (key == 'c')
-				ingame->TestAddMoney(GameConfig::ESCAPE_GOLD);
-			break;
-		}
 
 		const DebugWalletAction action = key == 'c' ? DebugWalletAction::Add : DebugWalletAction::Spend;
 		if (!GetNetworkClient().SendDebugWalletChangeRequest(action))

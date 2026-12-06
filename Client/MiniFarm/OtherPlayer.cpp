@@ -1,7 +1,7 @@
 #include "PCH.h"
 #include "OtherPlayer.h"
 
-OtherPlayer::OtherPlayer(int playerId, SharedWallet& wallet) : Player(wallet)
+OtherPlayer::OtherPlayer(int playerId)
 {
     m_netId = playerId;
     m_name = "OtherPlayer";

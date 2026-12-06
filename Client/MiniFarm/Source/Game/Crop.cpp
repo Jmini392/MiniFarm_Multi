@@ -1,6 +1,5 @@
 #include "PCH.h"
 #include "Crop.h"
-#include "Common/CropLogic.h"
 #include "DataTable.h"
 #include "Model.h"
 #include "Player.h"
@@ -8,27 +7,7 @@
 #include "TextureLoader.h"
 #include "SceneManager.h"
 #include "NetworkClient.h"
-#include "WaterParticleSystem.h"
 
-
-#ifdef _DEBUG
-namespace
-{
-    const char* HarvestFailureMessage(CropLogic::ActionResult result)
-    {
-        switch (result)
-        {
-        case CropLogic::ActionResult::NotApplicable: return "No crop to harvest.";
-        case CropLogic::ActionResult::NotMature: return "Crop is not mature.";
-        case CropLogic::ActionResult::InventoryLimitExceeded: return "Item limit reached.";
-        case CropLogic::ActionResult::InvalidState: return "Invalid crop state.";
-        case CropLogic::ActionResult::InvalidData: return "Invalid crop data.";
-        default: return "Harvest rejected.";
-        }
-    }
-}
-
-#endif
 
 Crop::Crop(const glm::vec3& pos, const glm::vec3& rot, const glm::vec3& scale,
 	const std::string& model, const std::string& texture)
@@ -58,10 +37,6 @@ bool Crop::ApplyServerState(const CropState& state)
     if (DataTable::GetObjectInfo(data->stageTypes[state.level]) == nullptr)
         return false;
 
-    // 로컬 농사 중에는 첫 접속 상태만 적용하고 이후 서버 갱신은 덮어쓰지 않는다.
-    if (!GameConfig::ServerFarmingEnabled && m_netId >= 0 && m_receivedInitialState)
-        return true;
-
     m_receivedInitialState = true;
     const bool modelChanged = m_state.id != state.id || m_state.level != state.level;
     m_state = state; // ResetState를 사용하면 수신한 물과 성장 시간이 사라진다.
@@ -87,23 +62,9 @@ void Crop::RefreshModelFromState()
 		m_model = ModelCache::Get(info->modelPath, info->texturePath);
 }
 
-void Crop::Update(int dt)
+void Crop::Update(int)
 {
-    // 서버가 관리하는 밭은 수신한 상태로만 바뀐다.
-    if (IsServerManaged())
-        return;
-
-    if (m_state.id == EItemID::Empty || m_state.id == EItemID::Tilled)
-        return;
-
-    const CropData* data = DataTable::GetCrop(m_state.id);
-    if (!data) return;
-
-    if (CropLogic::UpdateGrowth(m_state, *data, dt))
-    {
-        RefreshModelFromState();
-        LOG_D("Crop grew to level %d", m_state.level);
-    }
+    // 밭 상태는 서버가 보내 주고 밭은 움직이지 않으므로 매 프레임 할 일이 없다
 }
 
 
@@ -112,103 +73,24 @@ void Crop::OnInteract(Player* player)
     if (player == nullptr)
         return;
 
-    if (GameConfig::ServerFarmingEnabled)
+    // 서버에 등록되지 않았거나 초기 상태를 아직 못 받은 밭은 요청하지 않는다
+    if (m_netId < 0 || !m_receivedInitialState)
     {
-        // 서버에 등록되지 않았거나 초기 상태를 아직 못 받은 밭은 요청하지 않는다
-        if (m_netId < 0 || !m_receivedInitialState)
-        {
-            LOG_D("Field request skipped: initial server state is not ready (objectId=%d)", m_netId);
-            return;
-        }
-
-        auto& network = SceneManager::GetNetworkClient();
-        const bool sent = network.SendInteractFieldRequest(m_netId);
-        if (!sent)
-        {
-            LOG_E("Field request send failed: objectId=%d", m_netId);
-            network.Disconnect();
-            return;
-        }
-
-        LOG_D("Field request sent: objectId=%d (awaiting server state)", m_netId);
+        LOG_D("Field request skipped: initial server state is not ready (objectId=%d)", m_netId);
         return;
     }
 
-	auto tool = static_cast<EItemID>(player->GetEquippedTool());
+    // 밭갈이·파종·물주기·수확은 서버가 판정하고 결과를 보내 준다
+    auto& network = SceneManager::GetNetworkClient();
+    const bool sent = network.SendInteractFieldRequest(m_netId);
+    if (!sent)
+    {
+        LOG_E("Field request send failed: objectId=%d", m_netId);
+        network.Disconnect();
+        return;
+    }
 
-	switch (tool)
-	{
-	case EItemID::Hoe:
-	{
-		if (CropLogic::Till(m_state) == CropLogic::ActionResult::Success)
-		{
-			RefreshModelFromState();
-			LOG_D("Soil tilled");
-		}
-		break;
-	}
-	case EItemID::SeedCarrot:
-	{
-		auto result = CropLogic::Plant(m_state, player->GetInventory().Core(), tool);
-		if (result == CropLogic::ActionResult::Success)
-		{
-			LOG_D("아이템 사용: %d개", 1);
-			RefreshModelFromState();
-			LOG_D("Carrot planted");
-		}
-		else if (result == CropLogic::ActionResult::NoSeed)
-		{
-			LOG_D("아이템 부족");
-		}
-		break;
-	}
-	case EItemID::SeedCabbage:
-	{
-		auto result = CropLogic::Plant(m_state, player->GetInventory().Core(), tool);
-		if (result == CropLogic::ActionResult::Success)
-		{
-			LOG_D("아이템 사용: %d개", 1);
-			RefreshModelFromState();
-			LOG_D("Cabbage planted");
-		}
-		else if (result == CropLogic::ActionResult::NoSeed)
-		{
-			LOG_D("아이템 부족");
-		}
-		break;
-	}
-	case EItemID::WateringCan:
-	{
-		auto result = CropLogic::Water(m_state);
-		if (result == CropLogic::ActionResult::Success)
-		{
-			WaterParticleSystem::Watering(m_pos);
-			player->StartWateringAnimation();
-			LOG_D("Crop watered. Current water: %.2f", m_state.water);
-		}
-		break;
-	}
-	case EItemID::Sickle:
-	{
-		const CropData* data = DataTable::GetCrop(m_state.id);
-
-		const CropData missingData{};
-		const auto result = CropLogic::Harvest(m_state, player->GetInventory().Core(),
-			data ? *data : missingData);
-		if (result == CropLogic::ActionResult::Success)
-		{
-			RefreshModelFromState();
-			LOG_D("Crop harvested");
-		}
-		else
-		{
-			LOG_D("Harvest failed: %s", HarvestFailureMessage(result));
-		}
-		break;
-	}
-	default:
-		break;
-	}
+    LOG_D("Field request sent: objectId=%d (awaiting server state)", m_netId);
 }
 
 float Crop::GetWaterProgress() const

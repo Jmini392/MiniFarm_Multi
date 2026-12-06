@@ -1,7 +1,6 @@
 #pragma once
 #include "GameObject.h"
 #include "Inventory.h"
-#include "Common/SharedWallet.h"
 
 class IInteractable;
 class Shop;
@@ -16,7 +15,7 @@ struct Limb {
 class Player : public GameObject
 {
 public:
-    explicit Player(SharedWallet& wallet);
+    Player();
     virtual void Update(int time);
     virtual void Draw();
     void StartWateringAnimation();
@@ -53,7 +52,6 @@ public:
 private:
     float m_speed = 0.2f;
     Inventory m_inventory;
-    SharedWallet& m_wallet; // ∞‘¿” æ¿¿Ã ∞°¡¯ ¡ˆ∞©¿ª ∫Ù∑¡ æ¥¥Ÿ
     IInteractable* m_FocusedInteractable = nullptr;
     EItemID m_equippedTool = EItemID::Empty;
     Shop* m_CurrentShop = nullptr;
