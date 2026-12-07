@@ -29,8 +29,10 @@ void ExitScene::Init()
 
 void ExitScene::Update(int dt)
 {
-	m_boat->m_pos.z -= 1.0f;
-	m_boat->m_pos.y -= 0.01f;
+	// 갱신 횟수가 PC마다 달라도 같은 속도로 움직이도록 지난 시간(dt)만큼 이동한다
+	const float sec = dt * 0.001f;
+	m_boat->m_pos.z -= 60.f * sec;
+	m_boat->m_pos.y -= 0.6f * sec;
 
 	m_blinkTime += dt * 0.001f;
 
