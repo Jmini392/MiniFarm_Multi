@@ -104,30 +104,12 @@ std::vector<std::shared_ptr<GameObject>> ObjectLoader::LoadEndingObjects()
 {
 	std::vector<std::shared_ptr<GameObject>> results;
 
-	const int N = 50;
-	const float SPACE = 2.0f;
-
-	for (int x = 0; x < N/2; x++)
+	// 섬 자리까지 타일이 채워진 바다 한 장. 엔딩에서는 부딪힐 일이 없으므로 Init()(충돌 박스 생성)은 호출하지 않는다
+	if (auto info = DataTable::GetObjectInfo("Water"))
 	{
-		for (int z = 0; z < N; z++)
-		{
-			std::string type = "Water";
-
-			glm::vec3 pos(x * SPACE, 0.0f, z * SPACE);
-			glm::vec3 rot(0.f);
-			glm::vec3 scale(1.f);
-
-			FlipCoord(pos, rot);
-
-			const ObjectInfo* info = DataTable::GetObjectInfo(type);
-			if (!info) continue;
-
-			auto inst = ObjectFactory::Create(type, pos, rot, scale, info);
-			inst->m_name = type;
-			//inst->Init();
-
-			results.push_back(inst);
-		}
+		auto water = ObjectFactory::Create("Water", glm::vec3(0.f), glm::vec3(0.f), glm::vec3(1.f), info);
+		water->m_name = "Water";
+		results.push_back(water);
 	}
 
 	glm::vec3 boatPos(0.f, 0.f, 50.f);
