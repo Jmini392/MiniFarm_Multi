@@ -124,7 +124,7 @@ std::vector<std::shared_ptr<GameObject>> ObjectLoader::LoadEndingObjects()
 
 			auto inst = ObjectFactory::Create(type, pos, rot, scale, info);
 			inst->m_name = type;
-			inst->Init();
+			//inst->Init();
 
 			results.push_back(inst);
 		}
